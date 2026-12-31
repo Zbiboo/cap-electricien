@@ -24,7 +24,7 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 Dans un terminal, dans le dossier du projet :
 
 ```bash
-cd /Users/aurel/cap-electricien
+cd cap-electricien   # le dossier du projet
 npm install      # une seule fois : télécharge les bibliothèques
 npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
@@ -113,6 +113,15 @@ bonne réponse, explication manquante…).
 - **Couleurs fixes dans les schémas** : les couleurs réelles des fils (bleu, vert-jaune, marron) sont écrites directement, sans variable de thème, car elles doivent rester les mêmes en mode clair et sombre. Un contour clair rend le fil noir visible en mode sombre.
 - **Sources de fabricants** : pour les catégories de mesure (CAT), la source trouvée est un fabricant (Fluke), pas le texte de la norme. C’est indiqué dans la liste des sources.
 
+### Mise en ligne : git et GitHub Pages
+- **git** : logiciel qui garde l’historique de toutes les versions du projet. Un **commit** est une « photo » du projet à un instant, avec un message qui dit ce qui a changé.
+- **GitHub** : site qui héberge des dépôts git en ligne. Le dépôt est **public** : tout le monde peut voir le code.
+- **GitHub Pages** : service gratuit de GitHub qui publie un site web à partir du dépôt.
+- **GitHub Actions** : des robots qui exécutent des commandes à chaque envoi de code. Le fichier `.github/workflows/deploy.yml` leur demande d’installer, **tester**, construire puis publier. Si un test échoue, le site n’est pas mis à jour : une erreur ne peut pas arriver en ligne par accident. → `.github/workflows/deploy.yml`
+- **Pourquoi l’app marche sur GitHub Pages sans réglage** : le site est publié dans un sous-dossier (`/cap-electricien/`). Grâce à `base: './'` dans `vite.config.ts`, les fichiers sont cherchés à côté de la page, quel que soit le dossier. Et la navigation par `#` n’a besoin d’aucun serveur.
+- **Mettre à jour le site** : `git add -A`, `git commit -m "message"`, puis `git push`. Le site se met à jour en une à deux minutes.
+- **Progression** : chaque personne a sa propre progression, enregistrée dans son navigateur. Rien n’est partagé ni envoyé en ligne.
+
 ## 4. Les choix faits, et pourquoi
 
 | Choix | Pourquoi | Mesuré ? |
@@ -125,4 +134,5 @@ bonne réponse, explication manquante…).
 | Prix du kWh **fictif** (0,25 €) dans les exercices | Le vrai prix change selon l’offre et l’année : on ne l’invente pas. | — |
 | Seuils d’effets du courant (0,5 / 10 / 30 / 75 mA / 1 A) | Valeurs couramment enseignées en habilitation. Affichées comme « ordres de grandeur » avec un encart « à vérifier ». | Non vérifié dans la CEI 60479 |
 | Schémas dessinés en SVG dans le code | Nets, légers, adaptés au mode sombre, sans fichiers image à gérer. | — |
+| Site public sur GitHub Pages | Accès par un simple lien, gratuit, sans rien installer. Le code devient visible par tous (il ne contient rien de personnel). | — |
 | Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |
