@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { AvertissementSecurite, Progression } from './composants/communs'
 import { charger, sauver, type Etat } from './logique/progression'
 import {
-  Accueil, Introuvable, PageCap, PageErreurs, PageGlossaire, PageLecon, PageModule, PageQuiz, PageRevision,
+  Accueil, Introuvable, PageCap, PageEntrainement, PageErreurs, PageExamen, PageFiches, PageGlossaire, PageLecon, PageModule, PageQuiz,
+  PageRevision, PageTheme,
 } from './pages/pages'
 
 /*
@@ -14,7 +15,7 @@ function lireAdresse(): string[] {
 }
 
 export function choisirPage(segments: string[]) {
-  const [page, id] = segments
+  const [page, id, extra] = segments
   switch (page) {
     case undefined: return <Accueil />
     case 'module': return <PageModule id={id ?? ''} />
@@ -24,6 +25,10 @@ export function choisirPage(segments: string[]) {
     case 'revision': return <PageRevision />
     case 'glossaire': return <PageGlossaire />
     case 'cap': return <PageCap />
+    case 'entrainement': return <PageEntrainement />
+    case 'fiches': return <PageFiches />
+    case 'theme': return <PageTheme key={segments.join('/')} ids={id ?? ''} nombre={extra ?? '20'} />
+    case 'examen': return <PageExamen key={id} format={id ?? ''} />
     default: return <Introuvable />
   }
 }
@@ -57,7 +62,7 @@ export default function App({ adresseInitiale }: { adresseInitiale?: string[] })
   }, [])
 
   const nbErreurs = Object.keys(etat.erreurs).length
-  const actif = segments[0] === 'revision' ? 'erreurs' : ['module', 'lecon', 'quiz'].includes(segments[0] ?? '') ? '' : segments[0] ?? ''
+  const actif = segments[0] === 'revision' ? 'erreurs' : ['module', 'lecon', 'quiz', 'entrainement', 'fiches', 'theme', 'examen'].includes(segments[0] ?? '') ? '' : segments[0] ?? ''
 
   return (
     <Progression.Provider value={{ etat, modifier }}>

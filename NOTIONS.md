@@ -16,7 +16,9 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 | 6 | Module 5 : circuits de la maison (5 leçons) | ✅ Terminé |
 | 7 | Module 6 : protections (5 leçons) | ✅ Terminé |
 | 8 | Module 7 : triphasé, moteurs, domotique, dépannage (5 leçons) | ✅ Terminé |
-| 9 | Module 8 : révision et examen blanc | ⏭️ Prochaine étape (après accord) |
+| 9 | Module 8 : révision et examen blanc (fiches, révision par thème, examen blanc) | ✅ Terminé |
+
+Les 8 modules du parcours sont terminés. Suites possibles (à décider ensemble) : ajouter des questions, des leçons, ou relire les encadrés « à vérifier » si la norme devient consultable.
 
 ## 2. Comment ça marche, et comment le lancer
 
@@ -30,7 +32,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (351 vérifications).
+- `npm test` : lance les tests automatiques (368 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -55,8 +57,9 @@ src/
   logique/            règles sans affichage (faciles à tester)
     progression.ts    scores, erreurs, sauvegarde navigateur
     outils.ts         mélange, recherche sans accents
-  composants/         morceaux d'interface réutilisables (Quiz…)
-  pages/pages.tsx     les pages : accueil, leçon, quiz, erreurs…
+    entrainement.ts   tirage, correction et historique des examens blancs
+  composants/         morceaux d'interface réutilisables (Quiz, Examen…)
+  pages/pages.tsx     les pages : accueil, leçon, quiz, erreurs, révisions…
   App.tsx             menu + choix de la page selon l'adresse
   style.css           la mise en page (clair/sombre, téléphone)
 tests/                les tests automatiques
@@ -142,6 +145,16 @@ bonne réponse, explication manquante…).
 - **Le test anti-doublon a servi** : j’avais ajouté « Facteur de puissance » au glossaire alors qu’il existait déjà. Le test « sans doublon » a échoué ; j’ai gardé un seul mot, mis à jour. Sans test, l’app aurait affiché deux fois le mot.
 - **Couleurs lisibles en mode sombre** : un gris trop foncé pour la phase L3 aurait été invisible sur fond sombre ; j’ai choisi des couleurs moyennes qui se voient sur les deux fonds.
 
+### Étape 9 : module 8 (révision et examen blanc)
+- **Un module sans leçons** : le type `Module` accepte maintenant un troisième statut, `'outils'`. L’accueil l’affiche comme les autres, mais il mène à la page des révisions au lieu d’une liste de leçons. Ajouter une valeur à un type « union » oblige TypeScript à vérifier tous les endroits concernés. → `src/contenu/types.ts`
+- **Logique séparée de l’affichage** : tirer les questions, corriger, calculer la note et enregistrer l’historique sont des fonctions pures dans `src/logique/entrainement.ts`, testées à part dans `tests/entrainement.test.ts`. Les tests utilisent un « hasard reproductible » (une graine fixe) pour toujours obtenir le même tirage.
+- **Répartition équitable** : l’examen prend une question de chaque module à tour de rôle, puis mélange le tout. Résultat : au plus une question d’écart entre deux modules (c’est vérifié par un test).
+- **Un chronomètre en React** : `setInterval` dans un `useEffect` met l’heure à jour chaque seconde, et la fonction de nettoyage (`clearInterval`) l’arrête quand on quitte la page. Le temps restant est recalculé à partir de l’heure de départ, pas en comptant les secondes : il reste juste même si le téléphone met l’onglet en veille. → `src/composants/Examen.tsx`
+- **`useRef` pour « une seule fois »** : la copie ne doit être ramassée qu’une fois, même si le temps s’écoule pendant qu’on clique sur « Rendre ». Un `useRef` garde un drapeau qui ne déclenche pas de nouvel affichage.
+- **Adresses à trois morceaux** : `#/theme/m1+m6/20` = modules 1 et 6, 20 questions. Le routeur lit maintenant un troisième segment. → `src/App.tsx`
+- **Ancienne sauvegarde toujours valable** : le champ `examens` est facultatif (`examens?`). Une progression enregistrée avant le module 8 se charge sans problème.
+- **Impression** : une feuille de style `@media print` cache le menu et le pied de page ; le bouton « Imprimer » ouvre d’abord tous les modules des fiches.
+
 ### Étape bonus : barres de progression
 - **Calculer à partir de l’état existant** : aucune nouvelle donnée n’est enregistrée. Les fonctions `avancementModule` et `avancementGlobal` recalculent tout à partir des scores déjà sauvegardés. Avantage : la progression des personnes qui utilisaient déjà l’app s’affiche tout de suite. → `src/logique/progression.ts`
 - **Barre à deux couleurs** : vert = leçons réussies (quiz à 80 % ou plus), orange = leçons ouvertes ou tentées mais pas encore réussies. → `src/composants/communs.tsx`
@@ -185,4 +198,5 @@ bonne réponse, explication manquante…).
 | Service worker écrit à la main (sans bibliothèque) | Une trentaine de lignes suffisent pour un site aussi simple ; une bibliothèque aurait ajouté une dépendance et de la configuration. | — |
 | Score moyen = moyenne des **meilleurs** scores des quiz faits | Montre le niveau atteint, sans pénaliser les premiers essais ratés. Choisi à la main. | Non |
 | Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |
+| Examen blanc : 1 minute par question (20 q / 20 min, 40 q / 40 min), note arrondie au demi-point, 20 derniers examens gardés | Rythme raisonnable pour des QCM courts. Le vrai CAP n’est pas un QCM : ces réglages sont choisis à la main et ne reproduisent pas l’examen officiel (c’est dit dans l’app). | Non |
 | Module 6 : pas de valeur obligatoire pour le pouvoir de coupure, le nombre de circuits par différentiel ni les sections de terre | Les sources gratuites ne concordent pas et le texte de la norme est payant : mieux vaut ne rien affirmer que donner un chiffre faux. | — |

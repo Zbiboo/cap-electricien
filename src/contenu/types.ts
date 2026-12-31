@@ -69,8 +69,9 @@ export interface Module {
   numero: number
   titre: string
   description: string
-  /** « a-venir » : affiché mais pas encore rédigé. */
-  statut: 'disponible' | 'a-venir'
+  /** « a-venir » : affiché mais pas encore rédigé.
+   *  « outils » : pas de leçons, mais des outils de révision (module 8). */
+  statut: 'disponible' | 'a-venir' | 'outils'
   lecons: Lecon[]
 }
 

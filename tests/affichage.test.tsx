@@ -10,10 +10,11 @@ import { MODULES, TOUTES_LES_LECONS } from '../src/contenu/modules'
 const rendu = (...segments: string[]) => renderToString(<App adresseInitiale={segments} />)
 
 describe('Pages', () => {
-  it('accueil : modules, mention « à venir » et avertissement de sécurité', () => {
+  it('accueil : tous les modules, lien vers les révisions et avertissement de sécurité', () => {
     const html = rendu()
     for (const m of MODULES) expect(html).toContain(m.titre)
-    expect(html.match(/à venir/g)?.length).toBeGreaterThanOrEqual(1)
+    expect(html).toContain('#/entrainement')
+    expect(html).not.toContain('à venir')
     expect(html).toContain('ni une habilitation')
     expect(html).toContain('jamais sous tension')
   })
@@ -30,12 +31,29 @@ describe('Pages', () => {
     expect(html.replace(/<!-- -->/g, '')).toContain('Question 1 / ')
   })
 
-  it.each([['module', 'm1'], ['module', 'm2'], ['module', 'm3'], ['module', 'm4'], ['module', 'm5'], ['module', 'm6'], ['module', 'm7'], ['erreurs'], ['revision'], ['glossaire'], ['cap']])('page %s %s', (...s) => {
+  it.each([['module', 'm1'], ['module', 'm2'], ['module', 'm3'], ['module', 'm4'], ['module', 'm5'], ['module', 'm6'], ['module', 'm7'], ['entrainement'], ['fiches'], ['examen', 'court'], ['examen', 'complet'], ['theme', 'm1+m6', '10'], ['erreurs'], ['revision'], ['glossaire'], ['cap']])('page %s %s', (...s) => {
     expect(() => rendu(...(s as string[]))).not.toThrow()
   })
 
-  it('un module « à venir » n’est pas accessible', () => {
+  it('une adresse inconnue affiche « Page introuvable »', () => {
     expect(rendu('module', 'm8')).toContain('Page introuvable')
+    expect(rendu('examen', 'xxl')).toContain('Page introuvable')
+    expect(rendu('theme', 'm42', '10')).toContain('Page introuvable')
+  })
+
+  it('révision par thème : la première question s’affiche', () => {
+    expect(rendu('theme', 'm2', '10').replace(/<!-- -->/g, '')).toContain('Question 1 / 10')
+  })
+
+  it('examen blanc : les consignes s’affichent avant le chronomètre', () => {
+    const html = rendu('examen', 'complet').replace(/<!-- -->/g, '')
+    expect(html).toContain('40 questions')
+    expect(html).toContain('Démarrer le chronomètre')
+  })
+
+  it('fiches : toutes les leçons avec leur « à retenir »', () => {
+    const html = rendu('fiches')
+    for (const l of TOUTES_LES_LECONS) expect(html).toContain(`#/lecon/${l.id}`)
   })
 
   it('la page du CAP affiche les sources', () => {

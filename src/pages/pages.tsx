@@ -5,6 +5,8 @@ import { EPREUVES, POINTS_A_VERIFIER, SOURCES_CAP, SOURCES_NORMES } from '../con
 import type { Question, Source } from '../contenu/types'
 import { AideInstallation, AvertissementSecurite, Barre, BlocVue, Lien, Texte, useProgression } from '../composants/communs'
 import { Quiz } from '../composants/Quiz'
+import { Examen } from '../composants/Examen'
+import { FORMATS, enregistrerEntrainement, enregistrerExamen, minutesSecondes, questionsDe, tirerExamen, tirerTheme } from '../logique/entrainement'
 import { chercherGlossaire } from '../logique/outils'
 import {
   SEUIL_REUSSITE, avancementGlobal, avancementModule, enregistrerQuiz, enregistrerRevision, etatVide, leconReussie, marquerVue,
@@ -121,6 +123,21 @@ export function Accueil() {
               )}
             </>
           )
+          if (m.statut === 'outils') {
+            const dernier = etat.examens?.at(-1)
+            return (
+              <Lien key={m.id} vers="/entrainement" className="carte carte-lien">
+                <div className="module-entete">
+                  <span className="module-numero">{m.numero}</span>
+                  <span className="module-titre">{m.titre}</span>
+                </div>
+                <p className="discret">{m.description}</p>
+                <p className="petit">
+                  {dernier ? `Dernier examen blanc : ${String(dernier.note).replace('.', ',')} / 20` : 'Pas encore d’examen blanc'}
+                </p>
+              </Lien>
+            )
+          }
           return dispo ? (
             <Lien key={m.id} vers={`/module/${m.id}`} className="carte carte-lien">{contenu}</Lien>
           ) : (
@@ -129,8 +146,8 @@ export function Accueil() {
         })}
       </div>
       <p className="petit discret">
-        Une leçon est « réussie » quand son quiz atteint {SEUIL_REUSSITE} % ou plus. {disponibles.length} modules sur{' '}
-        {MODULES.length} sont disponibles ; les autres arrivent un par un.
+        Une leçon est « réussie » quand son quiz atteint {SEUIL_REUSSITE} % ou plus.
+        {MODULES.some((m) => m.statut === 'a-venir') && ` ${disponibles.length} modules de cours sont disponibles ; les autres arrivent un par un.`}
       </p>
       <details className="reinit">
         <summary>Effacer ma progression</summary>
@@ -352,6 +369,217 @@ export function PageRevision() {
           </>
         }
       />
+    </>
+  )
+}
+
+/* ================= Module 8 : révision et examen blanc ================= */
+
+const MODULES_COURS = MODULES.filter((m) => m.statut === 'disponible')
+
+export function PageEntrainement() {
+  const { etat } = useProgression()
+  const [choisis, setChoisis] = useState<string[]>([])
+  const [nombre, setNombre] = useState(20)
+  const nbDispo = questionsDe(MODULES, choisis).length
+  const examens = [...(etat.examens ?? [])].reverse()
+  const meilleure = examens.length ? Math.max(...examens.map((e) => e.note)) : undefined
+  const basculer = (id: string) => setChoisis((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+
+  return (
+    <>
+      <Lien vers="/" className="retour-lien">← Le parcours</Lien>
+      <h1>Module 8 : Révision et examen blanc</h1>
+      <p>
+        Trois outils pour réviser tout ce que vous avez appris : les fiches « à retenir », des séries de questions par
+        thème, et un examen blanc chronométré.
+      </p>
+      <div className="encart encart-exemple">
+        <p>
+          <strong>Bon à savoir :</strong> le vrai CAP n’est pas un questionnaire à choix multiples. Ses épreuves (EP1,
+          EP2, EP3, voir <Lien vers="/cap">Le CAP</Lien>) se passent en atelier et à l’écrit, sur dossier. Cet examen blanc vérifie vos
+          <strong> connaissances</strong> ; il ne remplace ni les travaux pratiques ni les sujets d’entraînement de votre formation.
+        </p>
+      </div>
+
+      <section className="carte">
+        <h2>📝 Fiches « à retenir »</h2>
+        <p>L’essentiel de chaque leçon sur une seule page, à relire ou à imprimer.</p>
+        <Lien vers="/fiches" className="bouton">Ouvrir les fiches</Lien>
+      </section>
+
+      <section className="carte">
+        <h2>🎯 Révision par thème</h2>
+        <p>Choisissez un ou plusieurs modules : les questions sont tirées au hasard, avec la correction après chaque réponse.</p>
+        <fieldset className="choix-modules">
+          <legend className="petit discret">Modules</legend>
+          {MODULES_COURS.map((m) => (
+            <label key={m.id} className="case">
+              <input type="checkbox" checked={choisis.includes(m.id)} onChange={() => basculer(m.id)} />
+              {m.numero}. {m.titre}
+            </label>
+          ))}
+        </fieldset>
+        <div className="actions">
+          <button className="bouton bouton-second" onClick={() => setChoisis(choisis.length === MODULES_COURS.length ? [] : MODULES_COURS.map((m) => m.id))}>
+            {choisis.length === MODULES_COURS.length ? 'Tout décocher' : 'Tout cocher'}
+          </button>
+          <label className="case">
+            Nombre de questions :{' '}
+            <select value={nombre} onChange={(e) => setNombre(Number(e.target.value))}>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={0}>toutes</option>
+            </select>
+          </label>
+        </div>
+        {choisis.length === 0 ? (
+          <p className="petit discret">Cochez au moins un module.</p>
+        ) : (
+          <Lien vers={`/theme/${choisis.join('+')}/${nombre}`} className="bouton bouton-grand">
+            Commencer ({nombre && nombre < nbDispo ? nombre : nbDispo} questions) →
+          </Lien>
+        )}
+      </section>
+
+      <section className="carte">
+        <h2>⏱ Examen blanc</h2>
+        <p>
+          Des questions de tous les modules, réparties équitablement, avec un temps limité. Pas de correction avant la fin :
+          comme sur une copie, vous pouvez revenir en arrière et changer d’avis.
+        </p>
+        <div className="actions">
+          {FORMATS.map((f) => (
+            <Lien key={f.id} vers={`/examen/${f.id}`} className="bouton">
+              {f.nom} : {f.questions} questions, {f.minutes} min
+            </Lien>
+          ))}
+        </div>
+      </section>
+
+      <section className="carte">
+        <h2>📈 Mes examens blancs</h2>
+        {examens.length === 0 ? (
+          <p className="discret">Aucun examen pour l’instant.</p>
+        ) : (
+          <>
+            <p>Meilleure note : <strong>{String(meilleure).replace('.', ',')} / 20</strong> · {examens.length} examen{examens.length > 1 ? 's' : ''}</p>
+            <div className="tableau-defile">
+              <table>
+                <thead><tr><th>Date</th><th>Format</th><th>Note</th><th>Bonnes</th><th>Temps</th></tr></thead>
+                <tbody>
+                  {examens.map((e) => (
+                    <tr key={e.date}>
+                      <td>{new Date(e.date).toLocaleDateString('fr-FR')}</td>
+                      <td>{FORMATS.find((f) => f.id === e.format)?.nom ?? e.format}</td>
+                      <td><strong>{String(e.note).replace('.', ',')}</strong> / 20</td>
+                      <td>{e.bonnes} / {e.total}</td>
+                      <td>{minutesSecondes(e.duree)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  )
+}
+
+export function PageTheme({ ids, nombre }: { ids: string; nombre: string }) {
+  const { modifier } = useProgression()
+  const liste = ids.split('+').filter((id) => MODULES_COURS.some((m) => m.id === id))
+  const n = Number(nombre) > 0 ? Number(nombre) : Infinity
+  const [serie, setSerie] = useState(0)
+  const [tirees, setTirees] = useState(() => tirerTheme(MODULES, liste, n))
+  if (tirees.length === 0) return <Introuvable />
+  const noms = liste.map((id) => MODULES.find((m) => m.id === id)!.numero).join(', ')
+  return (
+    <>
+      <Lien vers="/entrainement" className="retour-lien">← Révision et examen blanc</Lien>
+      <h1>Révision : module{liste.length > 1 ? 's' : ''} {noms}</h1>
+      <Quiz
+        key={serie}
+        questions={tirees.map((t) => t.question)}
+        onFin={(reponses) => modifier((e) => enregistrerEntrainement(e, tirees, reponses))}
+        suite={
+          <>
+            <button className="bouton" onClick={() => { setTirees(tirerTheme(MODULES, liste, n)); setSerie(serie + 1) }}>Nouvelle série</button>
+            <Lien vers="/entrainement" className="bouton bouton-second">Retour aux révisions</Lien>
+          </>
+        }
+      />
+    </>
+  )
+}
+
+export function PageExamen({ format }: { format: string }) {
+  const { modifier } = useProgression()
+  const f = FORMATS.find((x) => x.id === format)
+  const [tirees, setTirees] = useState<ReturnType<typeof tirerExamen> | null>(null)
+  if (!f) return <Introuvable />
+  if (!tirees) {
+    return (
+      <>
+        <Lien vers="/entrainement" className="retour-lien">← Révision et examen blanc</Lien>
+        <h1>{f.nom}</h1>
+        <div className="carte">
+          <h2>Avant de commencer</h2>
+          <ul>
+            <li><strong>{f.questions} questions</strong> tirées au hasard dans les modules 1 à {MODULES_COURS.length}.</li>
+            <li><strong>{f.minutes} minutes</strong>. À la fin du temps, la copie est ramassée automatiquement.</li>
+            <li>Pas de correction pendant l’examen. Vous pouvez revenir sur une question et changer votre réponse.</li>
+            <li>Une question sans réponse compte comme fausse. Note sur 20.</li>
+            <li>Restez sur cette page : si vous la quittez, l’examen en cours est perdu.</li>
+          </ul>
+          <button className="bouton bouton-grand" onClick={() => setTirees(tirerExamen(MODULES, f.questions))}>Démarrer le chronomètre</button>
+        </div>
+      </>
+    )
+  }
+  return (
+    <>
+      <h1>{f.nom}</h1>
+      <Examen
+        tirees={tirees}
+        minutes={f.minutes}
+        onFin={(c, duree) => modifier((e) => enregistrerExamen(e, tirees, c, f.id, duree))}
+        suite={
+          <>
+            <button className="bouton" onClick={() => setTirees(null)}>Refaire un examen</button>
+            <Lien vers="/entrainement" className="bouton bouton-second">Retour aux révisions</Lien>
+          </>
+        }
+      />
+    </>
+  )
+}
+
+export function PageFiches() {
+  return (
+    <>
+      <Lien vers="/entrainement" className="retour-lien sans-impression">← Révision et examen blanc</Lien>
+      <h1>Fiches « à retenir »</h1>
+      <p className="sans-impression">
+        L’essentiel de chaque leçon. Ouvrez un module pour le relire, ou imprimez toutes les fiches.{' '}
+        <button className="bouton bouton-second" onClick={() => {
+          // On ouvre tous les modules pour que tout soit imprimé.
+          document.querySelectorAll('details.fiche-module').forEach((d) => d.setAttribute('open', ''))
+          window.print()
+        }}>🖨 Imprimer</button>
+      </p>
+      {MODULES_COURS.map((m) => (
+        <details key={m.id} className="carte fiche-module">
+          <summary><strong>Module {m.numero} : {m.titre}</strong></summary>
+          {m.lecons.map((l) => (
+            <div key={l.id} className="fiche">
+              <h3><Lien vers={`/lecon/${l.id}`}>{l.titre}</Lien></h3>
+              <ul>{l.aRetenir.map((r) => <li key={r}><Texte>{r}</Texte></li>)}</ul>
+            </div>
+          ))}
+        </details>
+      ))}
     </>
   )
 }

@@ -4,6 +4,7 @@
  * sans rien modifier. C'est plus simple à tester (voir tests/progression.test.ts).
  */
 import type { Module } from '../contenu/types'
+import type { ResultatExamen } from './entrainement'
 
 export interface ResultatLecon {
   vue: boolean
@@ -23,6 +24,8 @@ export interface Etat {
   lecons: Record<string, ResultatLecon>
   /** Questions ratées, par identifiant de question. */
   erreurs: Record<string, Erreur>
+  /** Résultats des examens blancs (module 8). Absent dans les anciennes sauvegardes. */
+  examens?: ResultatExamen[]
 }
 
 export interface Reponse {
@@ -126,7 +129,7 @@ export function avancementGlobal(etat: Etat, modules: Module[]): Avancement & { 
 function estEtat(x: unknown): x is Etat {
   if (typeof x !== 'object' || x === null) return false
   const e = x as Record<string, unknown>
-  return e.version === 1 && typeof e.lecons === 'object' && e.lecons !== null && typeof e.erreurs === 'object' && e.erreurs !== null
+  return e.version === 1 && typeof e.lecons === 'object' && e.lecons !== null && typeof e.erreurs === 'object' && e.erreurs !== null && (e.examens === undefined || Array.isArray(e.examens))
 }
 
 /** Lit la progression. En cas de problème (navigation privée, données

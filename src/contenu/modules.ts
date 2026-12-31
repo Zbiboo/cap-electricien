@@ -82,7 +82,11 @@ export const MODULES: Module[] = [
     description: 'Triphasé, moteurs, domotique, dépannage.',
     statut: 'disponible', lecons: [m7l1, m7l2, m7l3, m7l4, m7l5],
   },
-  { id: 'm8', numero: 8, titre: 'Révision et examen blanc', description: 'Révisions par thème et examen blanc chronométré.', statut: 'a-venir', lecons: [] },
+  {
+    id: 'm8', numero: 8, titre: 'Révision et examen blanc',
+    description: 'Fiches « à retenir », révisions par thème et examen blanc chronométré.',
+    statut: 'outils', lecons: [],
+  },
 ]
 
 export const TOUTES_LES_LECONS: Lecon[] = MODULES.flatMap((m) => m.lecons)
