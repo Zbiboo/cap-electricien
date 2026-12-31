@@ -14,8 +14,8 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 | 4 | Module 3 : composants, outils et mesures (5 leçons) | ✅ Terminé |
 | 5 | Module 4 : circuits série, parallèle, mixtes, schémas (5 leçons) | ✅ Terminé |
 | 6 | Module 5 : circuits de la maison (5 leçons) | ✅ Terminé |
-| 7 | Module 6 : protections | ⏭️ Prochaine étape (après accord) |
-| 8 | Module 7 : triphasé, moteurs, domotique, dépannage | À faire |
+| 7 | Module 6 : protections (5 leçons) | ✅ Terminé |
+| 8 | Module 7 : triphasé, moteurs, domotique, dépannage | ⏭️ Prochaine étape (après accord) |
 | 9 | Module 8 : révision et examen blanc | À faire |
 
 ## 2. Comment ça marche, et comment le lancer
@@ -30,7 +30,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (259 vérifications).
+- `npm test` : lance les tests automatiques (305 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -47,6 +47,7 @@ src/
     module-3/…ts
     module-4/…ts
     module-5/…ts
+    module-6/…ts
     glossaire.ts      les mots du glossaire
     sources.ts        sources, épreuves, points à vérifier
   schemas/index.tsx   les schémas dessinés en SVG
@@ -128,6 +129,12 @@ bonne réponse, explication manquante…).
 - **Règles de la norme** : les chiffres (8 prises en 1,5 mm² / 16 A, 12 en 2,5 mm² / 20 A, 8 points lumineux) viennent de fabricants (Legrand, Schneider), car le texte de la norme est payant. C’est signalé dans un encadré « à vérifier ».
 - **Tests à adapter quand un module ouvre** : le test qui vérifie qu’un module « à venir » n’est pas accessible utilisait le module 5 ; il utilise maintenant le module 6.
 
+### Étape 7 : module 6 (protections)
+- **Calculer la position d’un dessin à partir d’une formule** : dans le schéma des courbes B, C, D, une petite fonction `x(k)` place chaque graduation selon le multiple du calibre (`40 + k × 21`). Changer l’échelle ne demande de modifier qu’un seul nombre. → `src/schemas/index.tsx` (`CourbesDisjoncteur`)
+- **Générer des éléments répétés avec une boucle** : les cases du tableau électrique et les barres Ib / In / Iz sont décrites dans une liste, puis dessinées avec `.map()`. Moins de copier-coller, moins d’erreurs.
+- **Lire une erreur de TypeScript** : j’avais écrit un bloc formule avec un champ `explication` qui n’existe pas (le bon nom est `legende`, une liste). TypeScript l’a signalé avant même de lancer l’app : c’est l’intérêt des types.
+- **Sources qui se contredisent** : pour le différentiel de type F et la composition exacte des différentiels (« un AC et un A » ou « au moins un A »), les fabricants ne disent pas la même chose. L’app le signale dans un encadré « à vérifier » plutôt que de choisir au hasard.
+
 ### Étape bonus : barres de progression
 - **Calculer à partir de l’état existant** : aucune nouvelle donnée n’est enregistrée. Les fonctions `avancementModule` et `avancementGlobal` recalculent tout à partir des scores déjà sauvegardés. Avantage : la progression des personnes qui utilisaient déjà l’app s’affiche tout de suite. → `src/logique/progression.ts`
 - **Barre à deux couleurs** : vert = leçons réussies (quiz à 80 % ou plus), orange = leçons ouvertes ou tentées mais pas encore réussies. → `src/composants/communs.tsx`
@@ -171,3 +178,4 @@ bonne réponse, explication manquante…).
 | Service worker écrit à la main (sans bibliothèque) | Une trentaine de lignes suffisent pour un site aussi simple ; une bibliothèque aurait ajouté une dépendance et de la configuration. | — |
 | Score moyen = moyenne des **meilleurs** scores des quiz faits | Montre le niveau atteint, sans pénaliser les premiers essais ratés. Choisi à la main. | Non |
 | Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |
+| Module 6 : pas de valeur obligatoire pour le pouvoir de coupure, le nombre de circuits par différentiel ni les sections de terre | Les sources gratuites ne concordent pas et le texte de la norme est payant : mieux vaut ne rien affirmer que donner un chiffre faux. | — |

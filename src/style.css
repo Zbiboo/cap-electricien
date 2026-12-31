@@ -291,3 +291,7 @@ th { background: var(--fond); }
 .stats strong { font-size: 1.15rem; }
 .stats span { font-size: 0.78rem; color: var(--discret); line-height: 1.25; }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* Schémas du module 6 */
+.s-id { stroke: var(--accent); stroke-width: 2.5; }
+.s-reserve { fill: none; stroke: var(--bord); stroke-width: 1.5; stroke-dasharray: 4 3; }

@@ -35,6 +35,11 @@ import m5l2 from './module-5/02-simple-allumage'
 import m5l3 from './module-5/03-va-et-vient'
 import m5l4 from './module-5/04-telerupteur'
 import m5l5 from './module-5/05-cabler-controler'
+import m6l1 from './module-6/01-disjoncteur'
+import m6l2 from './module-6/02-differentiel'
+import m6l3 from './module-6/03-terre'
+import m6l4 from './module-6/04-tableau'
+import m6l5 from './module-6/05-sections'
 
 export const MODULES: Module[] = [
   {
@@ -62,7 +67,11 @@ export const MODULES: Module[] = [
     description: 'Prises, simple allumage, va-et-vient, télérupteur, câblage et contrôles.',
     statut: 'disponible', lecons: [m5l1, m5l2, m5l3, m5l4, m5l5],
   },
-  { id: 'm6', numero: 6, titre: 'Les protections', description: 'Disjoncteur, différentiel, terre, tableau, sections de câbles.', statut: 'a-venir', lecons: [] },
+  {
+    id: 'm6', numero: 6, titre: 'Les protections',
+    description: 'Disjoncteur, différentiel, terre, tableau, sections de câbles.',
+    statut: 'disponible', lecons: [m6l1, m6l2, m6l3, m6l4, m6l5],
+  },
   { id: 'm7', numero: 7, titre: 'Pour aller plus loin', description: 'Triphasé, moteurs, domotique, dépannage.', statut: 'a-venir', lecons: [] },
   { id: 'm8', numero: 8, titre: 'Révision et examen blanc', description: 'Révisions par thème et examen blanc chronométré.', statut: 'a-venir', lecons: [] },
 ]

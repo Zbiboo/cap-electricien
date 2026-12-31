@@ -104,6 +104,42 @@ export const SOURCES_NORMES: Source[] = [
     apport: 'Résumé des principales règles et des nouveautés de la version 2024 de la norme.',
     consulte: '31/12/2026',
   },
+  {
+    titre: 'Legrand – Combien d’interrupteurs différentiels dans une maison ?',
+    url: 'https://www.legrand.fr/questions-frequentes/combien-faut-il-mettre-dinterrupteurs-differentiels-dans-une-maison',
+    apport: 'Au moins deux interrupteurs différentiels 30 mA par logement, dont un de type A ; usages du type A.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: '123elec – Norme de la protection différentielle 30 mA',
+    url: 'https://www.123elec.com/norme_protection_differentielle',
+    apport: 'Présentation des types AC, A et F, et du type F dans la version 2024 (source commerciale, à recouper).',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Éduscol STI – Résistance de terre et NF C 15-100',
+    url: 'https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/9930/9930-resistance-de-terre-nfc-15100-2018-05-13.pdf',
+    apport: 'Relation entre résistance de terre et sensibilité du différentiel (R × IΔn ≤ 50 V).',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Schneider Electric – Courbes de déclenchement B, C, D (FAQ)',
+    url: 'https://www.se.com/be/fr/faqs/FAQ000266514',
+    apport: 'Plages de déclenchement magnétique des courbes B, C et D.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Legrand – Norme du tableau électrique dans une maison',
+    url: 'https://www.legrand.fr/questions-frequentes/quelle-est-la-norme-pour-un-tableau-electrique-dans-une-maison-individuelle-en-2026',
+    apport: 'Réserve d’au moins 20 % de places libres, organisation des rangées.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Enedis – Disjoncteur de branchement',
+    url: 'https://enedis.fr/media/2226/download',
+    apport: 'Disjoncteur de branchement différentiel, type S pour les raccordements neufs.',
+    consulte: '31/12/2026',
+  },
 ]
 
 /** Épreuves professionnelles, d'après le BO de 2019 (voir la source). */

@@ -842,7 +842,149 @@ const EtapesChantier = () => (
   />
 )
 
+/* ---------- Module 6 ---------- */
+
+function CourbesDisjoncteur() {
+  const x = (k: number) => 40 + k * 21 // k = multiple du calibre In
+  const zones = [
+    { nom: 'B', de: 3, a: 5, y: 60, cls: 's-niv2' },
+    { nom: 'C', de: 5, a: 10, y: 100, cls: 's-niv3' },
+    { nom: 'D', de: 10, a: 14, y: 140, cls: 's-niv4' },
+  ]
+  return (
+    <Svg vb="0 0 360 230" label="Courbes B, C et D : à partir de combien de fois le calibre le disjoncteur coupe instantanément">
+      <g className="s-trait">
+        <line x1={40} y1={180} x2={345} y2={180} />
+        {[0, 1, 3, 5, 10, 14].map((k) => <line key={k} x1={x(k)} y1={176} x2={x(k)} y2={184} />)}
+      </g>
+      {[1, 3, 5, 10, 14].map((k) => <T key={k} x={x(k)} y={200} taille={11}>{k} In</T>)}
+      {zones.map((z) => (
+        <g key={z.nom}>
+          <rect x={x(z.de)} y={z.y} width={x(z.a) - x(z.de)} height={26} rx={4} className={z.cls} />
+          <T x={(x(z.de) + x(z.a)) / 2} y={z.y + 18} cls="s-sur-couleur">{z.nom}</T>
+          <T x={x(z.de) - 6} y={z.y + 18} ancre="end" taille={11}>courbe</T>
+        </g>
+      ))}
+      <T x={180} y={30} taille={12} cls="s-gras">Coupure instantanée (court-circuit)</T>
+      <T x={180} y={46} taille={11}>entre ces multiples du calibre In</T>
+      <T x={180} y={222} taille={11}>Ex. : un 16 A courbe C coupe net entre 80 A et 160 A</T>
+    </Svg>
+  )
+}
+
+function DifferentielPrincipe() {
+  return (
+    <Svg vb="0 0 360 230" label="Le différentiel compare le courant qui part par la phase et celui qui revient par le neutre">
+      <rect x={30} y={40} width={80} height={110} rx={8} className="s-boite" />
+      <T x={70} y={86} taille={12} cls="s-gras">différentiel</T>
+      <T x={70} y={104} taille={11}>compare</T>
+      <Fil d="M10 70 H30 M110 70 H250" c={C.phase} />
+      <Fil d="M10 120 H30 M110 120 H250" c={C.neutre} />
+      <rect x={250} y={55} width={80} height={80} rx={8} className="s-boite" />
+      <T x={290} y={100} taille={12}>appareil</T>
+      <Fleche x1={140} y1={58} x2={200} y2={58} />
+      <T x={170} y={50} taille={11} cls="s-accent-txt">10,00 A</T>
+      <Fleche x1={200} y1={136} x2={140} y2={136} />
+      <T x={170} y={154} taille={11} cls="s-accent-txt">9,97 A</T>
+      <path d="M290 135 V185" fill="none" className="s-accent" stroke="currentColor" strokeWidth={2.5} strokeDasharray="5 4" style={{ stroke: 'var(--accent)' }} />
+      <g className="s-trait">
+        <line x1={272} y1={185} x2={308} y2={185} />
+        <line x1={279} y1={192} x2={301} y2={192} />
+        <line x1={286} y1={199} x2={294} y2={199} />
+      </g>
+      <T x={300} y={168} ancre="start" taille={11} cls="s-accent-txt">fuite</T>
+      <T x={300} y={182} ancre="start" taille={11} cls="s-accent-txt">30 mA</T>
+      <T x={130} y={200} taille={12} cls="s-gras">Différence : 0,03 A = 30 mA</T>
+      <T x={130} y={218} taille={12}>→ le différentiel coupe</T>
+    </Svg>
+  )
+}
+
+function TerreInstallation() {
+  return (
+    <Svg vb="0 0 360 240" label="La prise de terre : piquet dans le sol, conducteur de terre, borne principale, conducteurs de protection vers les prises">
+      <line x1={0} y1={150} x2={360} y2={150} className="s-trait" strokeDasharray="2 6" />
+      <T x={350} y={166} ancre="end" taille={11}>sol</T>
+      <rect x={52} y={150} width={8} height={72} className="s-metal" />
+      <T x={70} y={210} ancre="start" taille={11}>piquet de terre</T>
+      <FilTerre d="M56 150 V95 H120" />
+      <rect x={120} y={82} width={54} height={26} rx={4} className="s-boite" />
+      <T x={147} y={99} taille={10}>borne</T>
+      <T x={147} y={74} taille={10}>borne principale de terre</T>
+      <FilTerre d="M174 90 H250 V44" />
+      <FilTerre d="M272 32 H322 V38" />
+      <T x={64} y={124} ancre="start" taille={10}>conducteur de terre</T>
+      <rect x={228} y={20} width={44} height={24} rx={4} className="s-boite" />
+      <T x={250} y={36} taille={10}>tableau</T>
+      <rect x={300} y={38} width={44} height={24} rx={8} className="s-boite" />
+      <T x={322} y={54} taille={10}>prise</T>
+      <FilTerre d="M174 102 H310 V128" />
+      <rect x={280} y={128} width={60} height={14} className="s-metal" />
+      <T x={310} y={118} taille={10}>canalisation</T>
+      <T x={180} y={236} taille={11} cls="s-gras">Toutes les masses sont reliées à la terre</T>
+    </Svg>
+  )
+}
+
+function TableauRangees() {
+  const mod = (x: number, y: number, w: number, txt: string, sous: string, cls = 's-boite') => (
+    <g key={`${x}-${y}`}>
+      <rect x={x} y={y} width={w} height={44} rx={4} className={cls} />
+      <T x={x + w / 2} y={y + 19} taille={11} cls="s-gras">{txt}</T>
+      <T x={x + w / 2} y={y + 35} taille={9}>{sous}</T>
+    </g>
+  )
+  return (
+    <Svg vb="0 0 360 250" label="Tableau électrique : disjoncteur de branchement, puis deux rangées avec un interrupteur différentiel 30 mA chacune">
+      {mod(130, 8, 100, 'AGCP', 'branchement 500 mA', 's-boite')}
+      <Fleche x1={180} y1={54} x2={180} y2={72} />
+      <rect x={8} y={74} width={344} height={150} rx={8} fill="none" className="s-trait" />
+      {mod(16, 84, 62, 'ID 30 mA', 'type AC', 's-boite s-id')}
+      {mod(82, 84, 50, '16 A', 'éclairage')}
+      {mod(136, 84, 50, '16 A', 'éclairage')}
+      {mod(190, 84, 50, '20 A', 'prises')}
+      {mod(244, 84, 50, '20 A', 'prises')}
+      <rect x={298} y={84} width={46} height={44} rx={4} className="s-reserve" />
+      <T x={321} y={110} taille={9}>réserve</T>
+      {mod(16, 170, 62, 'ID 30 mA', 'type A', 's-boite s-id')}
+      {mod(82, 170, 50, '32 A', 'cuisson')}
+      {mod(136, 170, 50, '20 A', 'lave-linge')}
+      {mod(190, 170, 50, '20 A', 'four')}
+      {mod(244, 170, 50, '20 A', 'prises')}
+      <rect x={298} y={170} width={46} height={44} rx={4} className="s-reserve" />
+      <T x={321} y={196} taille={9}>réserve</T>
+      <T x={180} y={150} taille={10}>rangée 1</T>
+      <T x={180} y={240} taille={10}>rangée 2 — exemple simplifié</T>
+    </Svg>
+  )
+}
+
+function IbInIz() {
+  const barres = [
+    { nom: 'Ib', txt: 'courant d’emploi : ce que demandent les appareils', w: 130, cls: 's-niv1' },
+    { nom: 'In', txt: 'calibre : à partir de quand le disjoncteur coupe', w: 210, cls: 's-niv2' },
+    { nom: 'Iz', txt: 'courant admissible : ce que le câble supporte', w: 300, cls: 's-niv3' },
+  ]
+  return (
+    <Svg vb="0 0 360 240" label="Règle de choix : Ib inférieur ou égal à In, inférieur ou égal à Iz">
+      {barres.map((b, i) => (
+        <g key={b.nom}>
+          <rect x={20} y={14 + i * 62} width={b.w} height={28} rx={4} className={b.cls} />
+          <T x={34} y={34 + i * 62} ancre="start" cls="s-sur-couleur">{b.nom}</T>
+          <T x={20} y={58 + i * 62} ancre="start" taille={11}>{b.txt}</T>
+        </g>
+      ))}
+      <T x={180} y={222} cls="s-grand s-accent-txt">Ib ≤ In ≤ Iz</T>
+    </Svg>
+  )
+}
+
 export const SCHEMAS = {
+  'courbes-disjoncteur': CourbesDisjoncteur,
+  'differentiel-principe': DifferentielPrincipe,
+  'terre-installation': TerreInstallation,
+  'tableau-rangees': TableauRangees,
+  'ib-in-iz': IbInIz,
   'prise-raccordement': PriseRaccordement,
   'simple-allumage': SimpleAllumage,
   'va-et-vient': VaEtVient,

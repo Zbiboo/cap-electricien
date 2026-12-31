@@ -13,7 +13,7 @@ describe('Pages', () => {
   it('accueil : modules, mention « à venir » et avertissement de sécurité', () => {
     const html = rendu()
     for (const m of MODULES) expect(html).toContain(m.titre)
-    expect(html.match(/à venir/g)?.length).toBeGreaterThanOrEqual(3)
+    expect(html.match(/à venir/g)?.length).toBeGreaterThanOrEqual(2)
     expect(html).toContain('ni une habilitation')
     expect(html).toContain('jamais sous tension')
   })
@@ -30,12 +30,12 @@ describe('Pages', () => {
     expect(html.replace(/<!-- -->/g, '')).toContain('Question 1 / ')
   })
 
-  it.each([['module', 'm1'], ['module', 'm2'], ['module', 'm3'], ['module', 'm4'], ['module', 'm5'], ['erreurs'], ['revision'], ['glossaire'], ['cap']])('page %s %s', (...s) => {
+  it.each([['module', 'm1'], ['module', 'm2'], ['module', 'm3'], ['module', 'm4'], ['module', 'm5'], ['module', 'm6'], ['erreurs'], ['revision'], ['glossaire'], ['cap']])('page %s %s', (...s) => {
     expect(() => rendu(...(s as string[]))).not.toThrow()
   })
 
   it('un module « à venir » n’est pas accessible', () => {
-    expect(rendu('module', 'm6')).toContain('Page introuvable')
+    expect(rendu('module', 'm7')).toContain('Page introuvable')
   })
 
   it('la page du CAP affiche les sources', () => {
