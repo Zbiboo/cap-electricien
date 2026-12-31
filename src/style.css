@@ -266,3 +266,11 @@ th { background: var(--fond); }
 .s-metal { fill: #9aa3ad; }
 .s-mesure { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
 .s-machoire { fill: none; stroke: var(--accent); stroke-width: 6; opacity: 0.9; }
+
+/* iPhone : marges pour l'encoche (paysage) quand l'app est en plein écran */
+.entete, .contenu, .pied {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+.entete { padding-top: max(0.6rem, env(safe-area-inset-top)); }
+.installer summary { cursor: pointer; font-weight: 600; }

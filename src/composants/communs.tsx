@@ -124,3 +124,33 @@ export function AvertissementSecurite({ court = false }: { court?: boolean }) {
     </aside>
   )
 }
+
+/* ---------- Installation sur l'écran d'accueil ---------- */
+
+/** Vrai si l'app est ouverte depuis son icône (et non dans le navigateur). */
+export function estInstallee(): boolean {
+  if (typeof window === 'undefined') return false
+  const ios = (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  return ios || window.matchMedia?.('(display-mode: standalone)').matches === true
+}
+
+export function AideInstallation() {
+  if (estInstallee()) return null
+  return (
+    <details className="carte installer">
+      <summary>📱 Mettre l’app sur l’écran d’accueil du téléphone</summary>
+      <p><strong>Sur iPhone</strong> (avec Safari) :</p>
+      <ol>
+        <li>Ouvrez ce site dans <strong>Safari</strong>.</li>
+        <li>Touchez le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>
+        <li>Choisissez <strong>« Sur l’écran d’accueil »</strong> (faites défiler si besoin), puis <strong>Ajouter</strong>.</li>
+      </ol>
+      <p><strong>Sur Android</strong> (avec Chrome) : menu ⋮ puis <strong>« Ajouter à l’écran d’accueil »</strong> ou <strong>« Installer l’application »</strong>.</p>
+      <p className="petit discret">
+        L’app s’ouvre alors en plein écran, comme une vraie application, et fonctionne même sans connexion une fois
+        ouverte une première fois. Attention : sur iPhone, la progression de l’app installée est séparée de celle de
+        Safari.
+      </p>
+    </details>
+  )
+}

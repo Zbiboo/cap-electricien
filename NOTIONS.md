@@ -121,6 +121,17 @@ bonne réponse, explication manquante…).
 - **Piège rencontré** : une explication de quiz réduite à « Oui. » a été refusée par les tests (minimum 10 caractères). C’est voulu : chaque réponse doit expliquer *pourquoi*.
 - **Mise en ligne** : à la fin du module, `git push` a mis le site à jour automatiquement.
 
+### Étape bonus : l’app installable sur téléphone (icône sur l’écran d’accueil)
+- **Web app installable (PWA)** : un site qui peut s’ajouter à l’écran d’accueil et s’ouvrir en plein écran, comme une application, sans passer par l’App Store.
+- **Manifest** : fichier qui décrit l’app (nom, icônes, couleurs, affichage plein écran). → `public/manifest.webmanifest`
+- **Réglages propres à l’iPhone** : l’iPhone lit surtout des balises dans `index.html` : `apple-touch-icon` (l’icône, 180 × 180 px), `apple-mobile-web-app-capable` (plein écran), `apple-mobile-web-app-title` (le nom sous l’icône). → `index.html`
+- **Icône** : dessinée en SVG, convertie en PNG avec les outils de macOS (`qlmanage`, `sips`). Elle est **sans transparence**, car l’iPhone remplit les zones transparentes en noir. → `public/icone-*.png`
+- **Dossier `public/`** : Vite copie tel quel ce qu’il contient dans le site final, sans le transformer.
+- **Service worker** : petit programme qui tourne en arrière-plan et garde une copie des fichiers, pour que l’app s’ouvre **sans connexion**. Pour la page, il essaie d’abord le réseau (pour avoir la dernière version) ; pour les autres fichiers, il sert directement sa copie, car leur nom change à chaque version. Il n’est activé que sur la version en ligne, pas pendant le développement. → `public/sw.js`, `src/main.tsx`
+- **Zones de sécurité de l’iPhone** : `viewport-fit=cover` et `env(safe-area-inset-…)` évitent que l’encoche ou la barre du bas cachent le contenu. → `src/style.css`
+- **Encadré « Mettre l’app sur l’écran d’accueil »** : affiché sur l’accueil, masqué automatiquement quand l’app est déjà ouverte depuis son icône. → `src/composants/communs.tsx`
+- **Piège à connaître** : sur iPhone, l’app installée a **sa propre mémoire**, séparée de Safari. La progression faite dans Safari ne se retrouve pas dans l’app installée (et inversement).
+
 ### Mise en ligne : git et GitHub Pages
 - **git** : logiciel qui garde l’historique de toutes les versions du projet. Un **commit** est une « photo » du projet à un instant, avec un message qui dit ce qui a changé.
 - **GitHub** : site qui héberge des dépôts git en ligne. Le dépôt est **public** : tout le monde peut voir le code.
@@ -143,4 +154,5 @@ bonne réponse, explication manquante…).
 | Seuils d’effets du courant (0,5 / 10 / 30 / 75 mA / 1 A) | Valeurs couramment enseignées en habilitation. Affichées comme « ordres de grandeur » avec un encart « à vérifier ». | Non vérifié dans la CEI 60479 |
 | Schémas dessinés en SVG dans le code | Nets, légers, adaptés au mode sombre, sans fichiers image à gérer. | — |
 | Site public sur GitHub Pages | Accès par un simple lien, gratuit, sans rien installer. Le code devient visible par tous (il ne contient rien de personnel). | — |
+| Service worker écrit à la main (sans bibliothèque) | Une trentaine de lignes suffisent pour un site aussi simple ; une bibliothèque aurait ajouté une dépendance et de la configuration. | — |
 | Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |

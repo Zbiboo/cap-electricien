@@ -1,0 +1,16 @@
+{
+  "name": "CAP Électricien – Apprendre",
+  "short_name": "CAP Élec",
+  "description": "Apprendre l'électricité depuis zéro et préparer le CAP Électricien",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#26304a",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

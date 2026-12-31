@@ -3,7 +3,7 @@ import { MODULES, TOUTES_LES_LECONS, trouverLecon } from '../contenu/modules'
 import { GLOSSAIRE } from '../contenu/glossaire'
 import { EPREUVES, POINTS_A_VERIFIER, SOURCES_CAP, SOURCES_NORMES } from '../contenu/sources'
 import type { Question, Source } from '../contenu/types'
-import { AvertissementSecurite, Barre, BlocVue, Lien, Texte, useProgression } from '../composants/communs'
+import { AideInstallation, AvertissementSecurite, Barre, BlocVue, Lien, Texte, useProgression } from '../composants/communs'
 import { Quiz } from '../composants/Quiz'
 import { chercherGlossaire } from '../logique/outils'
 import {
@@ -34,6 +34,7 @@ export function Accueil() {
       </section>
 
       <AvertissementSecurite />
+      <AideInstallation />
 
       {nbErreurs > 0 && (
         <Lien vers="/erreurs" className="carte carte-lien bandeau-erreurs">
