@@ -13,8 +13,8 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 | 3 | Module 2 : la sécurité (4 leçons) | ✅ Terminé |
 | 4 | Module 3 : composants, outils et mesures (5 leçons) | ✅ Terminé |
 | 5 | Module 4 : circuits série, parallèle, mixtes, schémas (5 leçons) | ✅ Terminé |
-| 6 | Module 5 : circuits de la maison | ⏭️ Prochaine étape (après accord) |
-| 7 | Module 6 : protections | À faire |
+| 6 | Module 5 : circuits de la maison (5 leçons) | ✅ Terminé |
+| 7 | Module 6 : protections | ⏭️ Prochaine étape (après accord) |
 | 8 | Module 7 : triphasé, moteurs, domotique, dépannage | À faire |
 | 9 | Module 8 : révision et examen blanc | À faire |
 
@@ -30,7 +30,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (212 vérifications).
+- `npm test` : lance les tests automatiques (258 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -46,6 +46,7 @@ src/
     module-2/…ts
     module-3/…ts
     module-4/…ts
+    module-5/…ts
     glossaire.ts      les mots du glossaire
     sources.ts        sources, épreuves, points à vérifier
   schemas/index.tsx   les schémas dessinés en SVG
@@ -120,6 +121,12 @@ bonne réponse, explication manquante…).
 - **Vérifier les calculs des exercices** : chaque correction se termine par une vérification (loi des nœuds, loi des mailles, ou recalcul par une autre méthode). C’est aussi une bonne habitude à prendre à l’examen.
 - **Piège rencontré** : une explication de quiz réduite à « Oui. » a été refusée par les tests (minimum 10 caractères). C’est voulu : chaque réponse doit expliquer *pourquoi*.
 - **Mise en ligne** : à la fin du module, `git push` a mis le site à jour automatiquement.
+
+### Étape 6 : module 5 (circuits de la maison)
+- **Vraies couleurs de fils dans les schémas** : les composants `Fil` et `FilTerre` dessinent un conducteur avec sa couleur réelle (rouge pour la phase, bleu pour le neutre, vert et jaune en pointillés pour la terre, orange pour le retour lampe, violet pour les navettes). Les couleurs sont regroupées dans un seul objet `C`, pour les changer à un seul endroit. → `src/schemas/index.tsx`
+- **Réutiliser un composant de dessin** : `Etapes`, créé pour la consignation (module 2), sert à nouveau pour les étapes de chantier. Écrire un composant général une fois fait gagner du temps ensuite.
+- **Règles de la norme** : les chiffres (8 prises en 1,5 mm² / 16 A, 12 en 2,5 mm² / 20 A, 8 points lumineux) viennent de fabricants (Legrand, Schneider), car le texte de la norme est payant. C’est signalé dans un encadré « à vérifier ».
+- **Tests à adapter quand un module ouvre** : le test qui vérifie qu’un module « à venir » n’est pas accessible utilisait le module 5 ; il utilise maintenant le module 6.
 
 ### Étape bonus : l’app installable sur téléphone (icône sur l’écran d’accueil)
 - **Web app installable (PWA)** : un site qui peut s’ajouter à l’écran d’accueil et s’ouvrir en plein écran, comme une application, sans passer par l’App Store.

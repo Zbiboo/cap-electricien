@@ -30,6 +30,12 @@ import m4l3 from './module-4/03-mixte'
 import m4l4 from './module-4/04-symboles'
 import m4l5 from './module-4/05-lire-schema'
 
+import m5l1 from './module-5/01-prises'
+import m5l2 from './module-5/02-simple-allumage'
+import m5l3 from './module-5/03-va-et-vient'
+import m5l4 from './module-5/04-telerupteur'
+import m5l5 from './module-5/05-cabler-controler'
+
 export const MODULES: Module[] = [
   {
     id: 'm1', numero: 1, titre: 'Les bases',
@@ -51,7 +57,11 @@ export const MODULES: Module[] = [
     description: 'Montages série, parallèle et mixtes, symboles, lecture de schémas.',
     statut: 'disponible', lecons: [m4l1, m4l2, m4l3, m4l4, m4l5],
   },
-  { id: 'm5', numero: 5, titre: 'Les circuits de la maison', description: 'Prises, simple allumage, va-et-vient, télérupteur.', statut: 'a-venir', lecons: [] },
+  {
+    id: 'm5', numero: 5, titre: 'Les circuits de la maison',
+    description: 'Prises, simple allumage, va-et-vient, télérupteur, câblage et contrôles.',
+    statut: 'disponible', lecons: [m5l1, m5l2, m5l3, m5l4, m5l5],
+  },
   { id: 'm6', numero: 6, titre: 'Les protections', description: 'Disjoncteur, différentiel, terre, tableau, sections de câbles.', statut: 'a-venir', lecons: [] },
   { id: 'm7', numero: 7, titre: 'Pour aller plus loin', description: 'Triphasé, moteurs, domotique, dépannage.', statut: 'a-venir', lecons: [] },
   { id: 'm8', numero: 8, titre: 'Révision et examen blanc', description: 'Révisions par thème et examen blanc chronométré.', statut: 'a-venir', lecons: [] },

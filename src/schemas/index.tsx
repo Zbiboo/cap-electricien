@@ -673,7 +673,181 @@ function TypesSchemas() {
   )
 }
 
+/* ---------- Module 5 ---------- */
+
+const C = { phase: '#c62828', neutre: '#2f6fd6', retour: '#e67e22', navette: '#8e44ad', vert: '#2e8b3e', jaune: '#e2c21b' }
+
+/** Fil coloré (couleur réelle du conducteur). */
+function Fil({ d, c, l = 3 }: { d: string; c: string; l?: number }) {
+  return <path d={d} fill="none" stroke={c} strokeWidth={l} strokeLinecap="round" strokeLinejoin="round" />
+}
+/** Fil de terre vert et jaune. */
+function FilTerre({ d }: { d: string }) {
+  return (
+    <g>
+      <Fil d={d} c={C.vert} />
+      <path d={d} fill="none" stroke={C.jaune} strokeWidth={3} strokeDasharray="6 6" />
+    </g>
+  )
+}
+const Point = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r={3.5} className="s-plein" />
+
+function PriseRaccordement() {
+  const prise = (x: number) => (
+    <g key={x}>
+      <Fil d={`M${x - 14} 80 V172`} c={C.phase} />
+      <Fil d={`M${x + 14} 108 V172`} c={C.neutre} />
+      <FilTerre d={`M${x} 136 V160`} />
+      <Point x={x - 14} y={80} /><Point x={x + 14} y={108} /><Point x={x} y={136} />
+      <rect x={x - 30} y={160} width={60} height={44} rx={10} className="s-boite" />
+      <circle cx={x - 14} cy={184} r={4} className="s-plein" />
+      <circle cx={x + 14} cy={184} r={4} className="s-plein" />
+      <rect x={x - 3} y={166} width={6} height={10} className="s-plein" />
+    </g>
+  )
+  return (
+    <Svg vb="0 0 360 225" label="Deux prises branchées en parallèle sur un circuit : phase, neutre et terre">
+      <rect x={8} y={60} width={62} height={96} rx={6} className="s-boite" />
+      <T x={39} y={100} taille={11}>tableau</T>
+      <T x={39} y={116} taille={11}>disj.</T>
+      <T x={39} y={132} taille={11}>16 A</T>
+      <Fil d="M70 80 H330" c={C.phase} />
+      <Fil d="M70 108 H330" c={C.neutre} />
+      <FilTerre d="M70 136 H330" />
+      <T x={78} y={74} ancre="start" taille={11}>phase L</T>
+      <T x={78} y={102} ancre="start" taille={11}>neutre N</T>
+      <T x={78} y={130} ancre="start" taille={11}>terre PE</T>
+      {prise(190)}
+      {prise(290)}
+      <T x={180} y={20} taille={12} cls="s-gras">Les prises sont en parallèle :</T>
+      <T x={180} y={38} taille={12}>chacune reçoit phase, neutre et terre</T>
+    </Svg>
+  )
+}
+
+function SimpleAllumage() {
+  return (
+    <Svg vb="0 0 360 225" label="Simple allumage : l'interrupteur coupe la phase, le neutre va directement à la lampe">
+      <Fil d="M20 50 H120" c={C.phase} />
+      <g className="s-trait"><line x1={120} y1={50} x2={156} y2={30} /></g>
+      <Point x={120} y={50} /><Point x={160} y={50} />
+      <Fil d="M160 50 H290 V118" c={C.retour} />
+      <Lampe x={290} y={135} r={17} />
+      <Fil d="M290 152 V185 H20" c={C.neutre} />
+      <T x={20} y={40} ancre="start" taille={12} cls="s-gras">L</T>
+      <T x={20} y={202} ancre="start" taille={12} cls="s-gras">N</T>
+      <T x={140} y={78} taille={11}>interrupteur</T>
+      <T x={225} y={40} taille={11}>retour lampe</T>
+      <T x={70} y={40} taille={11}>phase</T>
+      <T x={160} y={176} taille={11}>neutre (direct)</T>
+      <T x={180} y={220} taille={12} cls="s-accent-txt">L’interrupteur est toujours sur la phase</T>
+    </Svg>
+  )
+}
+
+function Inverseur({ x, sens }: { x: number; sens: 1 | -1 }) {
+  // commun à x, contacts 1 (haut) et 2 (bas) à x + 50*sens
+  const xc = x + 50 * sens
+  return (
+    <g>
+      <g className="s-trait"><line x1={x} y1={90} x2={xc - 4 * sens} y2={66} /></g>
+      <Point x={x} y={90} /><Point x={xc} y={65} /><Point x={xc} y={115} />
+    </g>
+  )
+}
+
+function VaEtVient() {
+  return (
+    <Svg vb="0 0 360 240" label="Va-et-vient : deux inverseurs reliés par deux navettes commandent une lampe">
+      <Fil d="M20 90 H70" c={C.phase} />
+      <Inverseur x={70} sens={1} />
+      <Fil d="M120 65 H230" c={C.navette} />
+      <Fil d="M120 115 H230" c={C.navette} />
+      <Inverseur x={280} sens={-1} />
+      <Fil d="M280 90 H320 V128" c={C.retour} />
+      <Lampe x={320} y={145} r={17} />
+      <Fil d="M320 162 V200 H20" c={C.neutre} />
+      <T x={20} y={80} ancre="start" taille={12} cls="s-gras">L</T>
+      <T x={20} y={217} ancre="start" taille={12} cls="s-gras">N</T>
+      <T x={70} y={110} taille={11}>C</T>
+      <T x={280} y={110} taille={11}>C</T>
+      <T x={175} y={58} taille={11}>navette 1</T>
+      <T x={175} y={133} taille={11}>navette 2</T>
+      <T x={95} y={30} taille={11}>va-et-vient 1</T>
+      <T x={255} y={30} taille={11}>va-et-vient 2</T>
+      <T x={180} y={236} taille={12} cls="s-accent-txt">C = borne commune. Ici, lampe allumée.</T>
+    </Svg>
+  )
+}
+
+/** Bouton-poussoir dessiné sur un fil vertical, au repos (ouvert). */
+function PoussoirV({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="s-trait" fill="none">
+      <polyline points={`${x},${y - 14} ${x},${y - 8} ${x - 4},${y - 8}`} />
+      <polyline points={`${x},${y + 14} ${x},${y + 8} ${x - 4},${y + 8}`} />
+      <line x1={x - 10} y1={y - 11} x2={x - 10} y2={y + 11} />
+      <line x1={x - 10} y1={y} x2={x - 24} y2={y} strokeDasharray="3 3" />
+      <line x1={x - 24} y1={y - 6} x2={x - 24} y2={y + 6} />
+    </g>
+  )
+}
+
+function Telerupteur() {
+  return (
+    <Svg vb="0 0 360 250" label="Télérupteur : les boutons-poussoirs commandent la bobine, le contact du télérupteur allume la lampe">
+      <g className="s-trait" fill="none">
+        <line x1={28} y1={30} x2={330} y2={30} />
+        <line x1={28} y1={210} x2={330} y2={210} />
+        <polyline points="80,30 80,56" /><polyline points="80,84 80,100 160,100" />
+        <polyline points="160,30 160,56" /><polyline points="160,84 160,100" />
+        <line x1={120} y1={100} x2={120} y2={125} />
+        <rect x={105} y={125} width={30} height={40} />
+        <line x1={120} y1={165} x2={120} y2={210} />
+        <line x1={270} y1={30} x2={270} y2={70} />
+        <line x1={270} y1={70} x2={286} y2={98} />
+        <line x1={270} y1={102} x2={270} y2={128} />
+        <line x1={270} y1={162} x2={270} y2={210} />
+        <path d="M135 145 H200 Q 230 145 262 88" strokeDasharray="5 4" />
+      </g>
+      <Point x={80} y={100} /><Point x={120} y={100} /><Point x={270} y={102} />
+      <Point x={80} y={30} /><Point x={160} y={30} /><Point x={270} y={30} /><Point x={120} y={210} /><Point x={270} y={210} />
+      <PoussoirV x={80} y={70} />
+      <PoussoirV x={160} y={70} />
+      <Lampe x={270} y={145} r={17} />
+      <T x={120} y={150} taille={12} cls="s-gras">TL</T>
+      <T x={12} y={34} ancre="start" taille={12} cls="s-gras">L</T>
+      <T x={12} y={214} ancre="start" taille={12} cls="s-gras">N</T>
+      <T x={95} y={118} taille={10}>BP 1</T>
+      <T x={175} y={118} taille={10}>BP 2</T>
+      <T x={90} y={150} ancre="end" taille={11}>bobine</T>
+      <T x={300} y={90} ancre="start" taille={11}>contact</T>
+      <T x={120} y={232} taille={11} cls="s-gras">commande</T>
+      <T x={270} y={232} taille={11} cls="s-gras">puissance</T>
+      <T x={180} y={248} taille={11}>Le pointillé : la bobine fait basculer le contact</T>
+    </Svg>
+  )
+}
+
+const EtapesChantier = () => (
+  <Etapes
+    label="Les étapes pour réaliser un circuit"
+    etapes={[
+      { titre: 'Préparer', detail: 'Lire le schéma, lister le matériel, repérer.' },
+      { titre: 'Consigner', detail: 'Séparer, condamner, identifier, VAT.' },
+      { titre: 'Câbler', detail: 'Bonnes couleurs, bonnes sections, serrage.' },
+      { titre: 'Contrôler hors tension', detail: 'Visuel, serrage, continuité.' },
+      { titre: 'Mettre en service', detail: 'Par une personne habilitée, puis essais.' },
+    ]}
+  />
+)
+
 export const SCHEMAS = {
+  'prise-raccordement': PriseRaccordement,
+  'simple-allumage': SimpleAllumage,
+  'va-et-vient': VaEtVient,
+  telerupteur: Telerupteur,
+  'etapes-chantier': EtapesChantier,
   'circuit-serie': CircuitSerie,
   'circuit-parallele': CircuitParallele,
   'circuit-mixte': CircuitMixte,

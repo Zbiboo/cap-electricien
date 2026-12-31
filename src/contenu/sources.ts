@@ -86,6 +86,24 @@ export const SOURCES_NORMES: Source[] = [
     apport: 'Catégories de mesure CAT II, III et IV des appareils de mesure (norme CEI/NF EN 61010). Source de fabricant.',
     consulte: '31/12/2026',
   },
+  {
+    titre: 'Legrand – Combien de prises de courant par disjoncteur ?',
+    url: 'https://www.legrand.fr/questions-frequentes/combien-de-prises-de-courant-par-disjoncteur',
+    apport: 'Circuits de prises : 8 prises en 1,5 mm² / 16 A, 12 prises en 2,5 mm² / 20 A.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Legrand – Norme NF C 15-100 : les lumières',
+    url: 'https://www.legrand.fr/actualites/norme-nfc-15-100-les-lumieres',
+    apport: 'Circuits d’éclairage : 1,5 mm², 16 A maximum, 8 points lumineux par circuit, DCL.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Schneider Electric – Sous-main NF C 15-100 (2024)',
+    url: 'https://download.schneider-electric.com/doc/ZZ8078/ZZ8078_Sous-main_NFC15-100_FR_2024.pdf',
+    apport: 'Résumé des principales règles et des nouveautés de la version 2024 de la norme.',
+    consulte: '31/12/2026',
+  },
 ]
 
 /** Épreuves professionnelles, d'après le BO de 2019 (voir la source). */
