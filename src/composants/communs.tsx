@@ -96,10 +96,11 @@ export function Lien({ vers, children, className }: { vers: string; children: Re
   return <a href={`#${vers}`} className={className}>{children}</a>
 }
 
-export function Barre({ pourcent, label }: { pourcent: number; label: string }) {
+export function Barre({ pourcent, secondaire = 0, label }: { pourcent: number; secondaire?: number; label: string }) {
   return (
     <div className="barre" role="progressbar" aria-valuenow={pourcent} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
       <div className="barre-remplie" style={{ width: `${pourcent}%` }} />
+      {secondaire > 0 && <div className="barre-commencee" style={{ width: `${secondaire}%` }} />}
     </div>
   )
 }

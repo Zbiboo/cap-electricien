@@ -9,6 +9,10 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
+// Demande au navigateur de garder durablement la progression (sinon il peut faire
+// le ménage quand l'appareil manque de place). S'il refuse, rien ne change.
+navigator.storage?.persist?.().catch(() => {})
+
 // Version en ligne seulement : installe le service worker (fonctionnement hors ligne).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

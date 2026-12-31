@@ -86,10 +86,39 @@ export function leconReussie(etat: Etat, leconId: string): boolean {
   return (etat.lecons[leconId]?.meilleur ?? 0) >= SEUIL_REUSSITE
 }
 
-export function avancementModule(etat: Etat, module: Module) {
-  const total = module.lecons.length
-  const reussies = module.lecons.filter((l) => leconReussie(etat, l.id)).length
-  return { reussies, total, pourcent: total ? Math.round((reussies / total) * 100) : 0 }
+export interface Avancement {
+  total: number
+  /** Leçons dont le quiz a atteint le seuil de réussite. */
+  reussies: number
+  /** Leçons ouvertes ou tentées, mais pas encore réussies. */
+  commencees: number
+  /** Pourcentage de leçons réussies (0 à 100). */
+  pourcent: number
+  /** Pourcentage de leçons commencées non réussies (pour la 2e couleur de la barre). */
+  pourcentCommencees: number
+}
+
+function avancementDe(etat: Etat, ids: string[]): Avancement {
+  const total = ids.length
+  const reussies = ids.filter((id) => leconReussie(etat, id)).length
+  const commencees = ids.filter((id) => !leconReussie(etat, id) && (etat.lecons[id]?.vue || (etat.lecons[id]?.tentatives ?? 0) > 0)).length
+  const pc = (n: number) => (total ? Math.round((n / total) * 100) : 0)
+  return { total, reussies, commencees, pourcent: pc(reussies), pourcentCommencees: pc(commencees) }
+}
+
+export function avancementModule(etat: Etat, module: Module): Avancement {
+  return avancementDe(etat, module.lecons.map((l) => l.id))
+}
+
+/** Avancement sur toutes les leçons des modules disponibles. */
+export function avancementGlobal(etat: Etat, modules: Module[]): Avancement & { scoreMoyen?: number; quizFaits: number } {
+  const ids = modules.filter((m) => m.statut === 'disponible').flatMap((m) => m.lecons.map((l) => l.id))
+  const meilleurs = ids.map((id) => etat.lecons[id]?.meilleur).filter((s): s is number => s !== undefined)
+  return {
+    ...avancementDe(etat, ids),
+    quizFaits: meilleurs.length,
+    scoreMoyen: meilleurs.length ? Math.round(meilleurs.reduce((a, b) => a + b, 0) / meilleurs.length) : undefined,
+  }
 }
 
 /* ---------- Lecture / écriture dans le navigateur ---------- */

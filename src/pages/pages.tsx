@@ -7,7 +7,7 @@ import { AideInstallation, AvertissementSecurite, Barre, BlocVue, Lien, Texte, u
 import { Quiz } from '../composants/Quiz'
 import { chercherGlossaire } from '../logique/outils'
 import {
-  SEUIL_REUSSITE, avancementModule, enregistrerQuiz, enregistrerRevision, etatVide, leconReussie, marquerVue,
+  SEUIL_REUSSITE, avancementGlobal, avancementModule, enregistrerQuiz, enregistrerRevision, etatVide, leconReussie, marquerVue,
 } from '../logique/progression'
 
 /* ================= Accueil : le parcours ================= */
@@ -17,6 +17,9 @@ export function Accueil() {
   const nbErreurs = Object.keys(etat.erreurs).length
   const disponibles = MODULES.filter((m) => m.statut === 'disponible')
   const prochaine = TOUTES_LES_LECONS.find((l) => !leconReussie(etat, l.id))
+  const g = avancementGlobal(etat, MODULES)
+  // Déjà commencé : on montre d'abord la progression. Première visite : d'abord l'avertissement.
+  const debute = Object.keys(etat.lecons).length > 0
 
   return (
     <>
@@ -33,13 +36,64 @@ export function Accueil() {
         )}
       </section>
 
-      <AvertissementSecurite />
-      <AideInstallation />
+      {debute ? (
+        <>
+      <section className="carte ma-progression" aria-labelledby="titre-progression">
+        <h2 id="titre-progression">Ma progression</h2>
+        <div className="progression-chiffre">
+          <strong>{g.pourcent} %</strong>
+          <span className="discret"> du parcours disponible réussi</span>
+        </div>
+        <Barre pourcent={g.pourcent} secondaire={g.pourcentCommencees} label="Avancement global" />
+        <p className="legende-barre petit">
+          <span className="legende-item"><span className="pastille-legende legende-ok" aria-hidden /> {g.reussies} réussie{g.reussies > 1 ? 's' : ''}</span>
+          <span className="legende-item"><span className="pastille-legende legende-commencee" aria-hidden /> {g.commencees} commencée{g.commencees > 1 ? 's' : ''}</span>
+          <span className="legende-item"><span className="pastille-legende legende-vide" aria-hidden /> {g.total - g.reussies - g.commencees} à découvrir</span>
+        </p>
+        <div className="stats">
+          <div><strong>{g.reussies} / {g.total}</strong><span>leçons réussies</span></div>
+          <div><strong>{g.quizFaits}</strong><span>quiz faits</span></div>
+          <div><strong>{g.scoreMoyen !== undefined ? `${g.scoreMoyen} %` : '–'}</strong><span>meilleur score moyen</span></div>
+          <div><strong>{nbErreurs}</strong><span>questions à revoir</span></div>
+        </div>
+      </section>
 
       {nbErreurs > 0 && (
         <Lien vers="/erreurs" className="carte carte-lien bandeau-erreurs">
           🔁 Vous avez <strong>{nbErreurs}</strong> question{nbErreurs > 1 ? 's' : ''} à revoir dans « Mes erreurs ».
         </Lien>
+      )}
+
+      <AvertissementSecurite />
+      <AideInstallation />
+
+        </>
+      ) : (
+        <>
+      <AvertissementSecurite />
+      <AideInstallation />
+
+      <section className="carte ma-progression" aria-labelledby="titre-progression">
+        <h2 id="titre-progression">Ma progression</h2>
+        <div className="progression-chiffre">
+          <strong>{g.pourcent} %</strong>
+          <span className="discret"> du parcours disponible réussi</span>
+        </div>
+        <Barre pourcent={g.pourcent} secondaire={g.pourcentCommencees} label="Avancement global" />
+        <p className="legende-barre petit">
+          <span className="legende-item"><span className="pastille-legende legende-ok" aria-hidden /> {g.reussies} réussie{g.reussies > 1 ? 's' : ''}</span>
+          <span className="legende-item"><span className="pastille-legende legende-commencee" aria-hidden /> {g.commencees} commencée{g.commencees > 1 ? 's' : ''}</span>
+          <span className="legende-item"><span className="pastille-legende legende-vide" aria-hidden /> {g.total - g.reussies - g.commencees} à découvrir</span>
+        </p>
+        <div className="stats">
+          <div><strong>{g.reussies} / {g.total}</strong><span>leçons réussies</span></div>
+          <div><strong>{g.quizFaits}</strong><span>quiz faits</span></div>
+          <div><strong>{g.scoreMoyen !== undefined ? `${g.scoreMoyen} %` : '–'}</strong><span>meilleur score moyen</span></div>
+          <div><strong>{nbErreurs}</strong><span>questions à revoir</span></div>
+        </div>
+      </section>
+
+        </>
       )}
 
       <h2>Le parcours</h2>
@@ -57,8 +111,12 @@ export function Accueil() {
               <p className="discret">{m.description}</p>
               {dispo && (
                 <>
-                  <Barre pourcent={a.pourcent} label={`Avancement du module ${m.numero}`} />
-                  <p className="petit">{a.reussies} / {a.total} leçons réussies</p>
+                  <Barre pourcent={a.pourcent} secondaire={a.pourcentCommencees} label={`Avancement du module ${m.numero}`} />
+                  <p className="petit">
+                    {a.reussies} / {a.total} réussie{a.reussies > 1 ? 's' : ''}
+                    {a.commencees > 0 && ` · ${a.commencees} commencée${a.commencees > 1 ? 's' : ''}`}
+                    {a.reussies === a.total && ' 🎉'}
+                  </p>
                 </>
               )}
             </>
@@ -92,6 +150,17 @@ export function Accueil() {
 
 /* ================= Un module : la liste de ses leçons ================= */
 
+function BarreModule({ etat, module }: { etat: ReturnType<typeof useProgression>['etat']; module: (typeof MODULES)[number] }) {
+  const a = avancementModule(etat, module)
+  return (
+    <div className="carte">
+      <div className="progression-chiffre"><strong>{a.pourcent} %</strong><span className="discret"> du module réussi</span></div>
+      <Barre pourcent={a.pourcent} secondaire={a.pourcentCommencees} label={`Avancement du module ${module.numero}`} />
+      <p className="petit discret">{a.reussies} / {a.total} leçons réussies{a.commencees > 0 && ` · ${a.commencees} commencée${a.commencees > 1 ? 's' : ''}`}</p>
+    </div>
+  )
+}
+
 export function PageModule({ id }: { id: string }) {
   const { etat } = useProgression()
   const module = MODULES.find((m) => m.id === id)
@@ -101,6 +170,7 @@ export function PageModule({ id }: { id: string }) {
       <Lien vers="/" className="retour-lien">← Le parcours</Lien>
       <h1>Module {module.numero} : {module.titre}</h1>
       <p>{module.description}</p>
+      <BarreModule etat={etat} module={module} />
       <ol className="liste-lecons">
         {module.lecons.map((l) => {
           const r = etat.lecons[l.id]

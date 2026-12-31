@@ -30,7 +30,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (258 vérifications).
+- `npm test` : lance les tests automatiques (259 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -128,6 +128,13 @@ bonne réponse, explication manquante…).
 - **Règles de la norme** : les chiffres (8 prises en 1,5 mm² / 16 A, 12 en 2,5 mm² / 20 A, 8 points lumineux) viennent de fabricants (Legrand, Schneider), car le texte de la norme est payant. C’est signalé dans un encadré « à vérifier ».
 - **Tests à adapter quand un module ouvre** : le test qui vérifie qu’un module « à venir » n’est pas accessible utilisait le module 5 ; il utilise maintenant le module 6.
 
+### Étape bonus : barres de progression
+- **Calculer à partir de l’état existant** : aucune nouvelle donnée n’est enregistrée. Les fonctions `avancementModule` et `avancementGlobal` recalculent tout à partir des scores déjà sauvegardés. Avantage : la progression des personnes qui utilisaient déjà l’app s’affiche tout de suite. → `src/logique/progression.ts`
+- **Barre à deux couleurs** : vert = leçons réussies (quiz à 80 % ou plus), orange = leçons ouvertes ou tentées mais pas encore réussies. → `src/composants/communs.tsx`
+- **Ordre de l’accueil qui s’adapte** : à la première visite, l’avertissement de sécurité passe en premier ; ensuite, c’est la progression. Ce changement est venu d’un aperçu de l’écran en largeur de téléphone, où le bloc de progression était caché tout en bas.
+- **Garder la progression** : `navigator.storage.persist()` demande au navigateur de ne pas effacer les données quand l’appareil manque de place. S’il refuse, rien ne change. → `src/main.tsx`
+- **Piège rencontré (zsh)** : une commande `rm -f dossier/fichier*` s’arrête avec « no matches found » si aucun fichier ne correspond, ce qui stoppe toute la suite de commandes. Solution : donner les noms exacts.
+
 ### Étape bonus : l’app installable sur téléphone (icône sur l’écran d’accueil)
 - **Web app installable (PWA)** : un site qui peut s’ajouter à l’écran d’accueil et s’ouvrir en plein écran, comme une application, sans passer par l’App Store.
 - **Manifest** : fichier qui décrit l’app (nom, icônes, couleurs, affichage plein écran). → `public/manifest.webmanifest`
@@ -162,4 +169,5 @@ bonne réponse, explication manquante…).
 | Schémas dessinés en SVG dans le code | Nets, légers, adaptés au mode sombre, sans fichiers image à gérer. | — |
 | Site public sur GitHub Pages | Accès par un simple lien, gratuit, sans rien installer. Le code devient visible par tous (il ne contient rien de personnel). | — |
 | Service worker écrit à la main (sans bibliothèque) | Une trentaine de lignes suffisent pour un site aussi simple ; une bibliothèque aurait ajouté une dépendance et de la configuration. | — |
+| Score moyen = moyenne des **meilleurs** scores des quiz faits | Montre le niveau atteint, sans pénaliser les premiers essais ratés. Choisi à la main. | Non |
 | Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |

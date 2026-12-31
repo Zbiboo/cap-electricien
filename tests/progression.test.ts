@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  avancementModule, charger, enregistrerQuiz, enregistrerRevision, etatVide, leconReussie, marquerVue, pourcentage, sauver,
+  avancementGlobal, avancementModule, charger, enregistrerQuiz, enregistrerRevision, etatVide, leconReussie, marquerVue, pourcentage, sauver,
 } from '../src/logique/progression'
 import { chercherGlossaire, melanger, normaliser } from '../src/logique/outils'
 import { MODULES } from '../src/contenu/modules'
@@ -50,10 +50,29 @@ describe('Progression', () => {
     expect(e.lecons['m2-l3'].tentatives).toBe(1) // la révision ne compte pas comme un essai
   })
 
-  it('calcule l’avancement d’un module', () => {
+  it('calcule l’avancement d’un module : réussies et commencées', () => {
     const m1 = MODULES[0]
-    const e = enregistrerQuiz(etatVide(), m1.lecons[0].id, [{ questionId: 'x', correct: true }], D)
-    expect(avancementModule(e, m1)).toEqual({ reussies: 1, total: m1.lecons.length, pourcent: Math.round(100 / m1.lecons.length) })
+    const n = m1.lecons.length
+    let e = enregistrerQuiz(etatVide(), m1.lecons[0].id, [{ questionId: 'x', correct: true }], D) // réussie
+    e = marquerVue(e, m1.lecons[1].id) // seulement ouverte
+    e = enregistrerQuiz(e, m1.lecons[2].id, [{ questionId: 'y', correct: false }], D) // tentée, ratée
+    expect(avancementModule(e, m1)).toEqual({
+      total: n, reussies: 1, commencees: 2,
+      pourcent: Math.round(100 / n), pourcentCommencees: Math.round(200 / n),
+    })
+  })
+
+  it('calcule l’avancement global sur les seuls modules disponibles', () => {
+    const dispo = MODULES.filter((m) => m.statut === 'disponible')
+    const total = dispo.reduce((t, m) => t + m.lecons.length, 0)
+    const vide = avancementGlobal(etatVide(), MODULES)
+    expect(vide).toMatchObject({ total, reussies: 0, commencees: 0, pourcent: 0, quizFaits: 0 })
+    expect(vide.scoreMoyen).toBeUndefined()
+
+    let e = enregistrerQuiz(etatVide(), MODULES[0].lecons[0].id, [{ questionId: 'a', correct: true }], D) // 100 %
+    e = enregistrerQuiz(e, MODULES[1].lecons[0].id, [{ questionId: 'b', correct: true }, { questionId: 'c', correct: false }], D) // 50 %
+    const g = avancementGlobal(e, MODULES)
+    expect(g).toMatchObject({ reussies: 1, commencees: 1, quizFaits: 2, scoreMoyen: 75 })
   })
 })
 

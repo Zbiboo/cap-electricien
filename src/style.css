@@ -144,8 +144,9 @@ li { margin: 0.25em 0; }
   margin-left: auto; font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 99px;
   border: 1px solid var(--bord); color: var(--discret); white-space: nowrap;
 }
-.barre { height: 8px; background: var(--fond); border-radius: 99px; overflow: hidden; margin-top: 0.6rem; border: 1px solid var(--bord); }
-.barre-remplie { height: 100%; background: var(--bon); }
+.barre { display: flex; height: 10px; background: var(--fond); border-radius: 99px; overflow: hidden; margin-top: 0.6rem; border: 1px solid var(--bord); }
+.barre-remplie { height: 100%; background: var(--bon); transition: width 0.4s; }
+.barre-commencee { height: 100%; background: var(--accent); opacity: 0.55; transition: width 0.4s; }
 
 /* Accueil */
 .intro p { font-size: 1.05rem; }
@@ -274,3 +275,19 @@ th { background: var(--fond); }
 }
 .entete { padding-top: max(0.6rem, env(safe-area-inset-top)); }
 .installer summary { cursor: pointer; font-weight: 600; }
+
+/* Bloc « Ma progression » */
+.ma-progression h2 { margin-top: 0.2em; }
+.ma-progression .barre { height: 14px; }
+.progression-chiffre strong { font-size: 1.6rem; }
+.legende-barre { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.5rem 0; color: var(--discret); }
+.legende-item { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.pastille-legende { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 3px; }
+.legende-ok { background: var(--bon); }
+.legende-commencee { background: var(--accent); opacity: 0.55; }
+.legende-vide { background: var(--fond); border: 1px solid var(--bord); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.6rem; }
+.stats div { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--fond); border-radius: 8px; padding: 0.5rem 0.3rem; }
+.stats strong { font-size: 1.15rem; }
+.stats span { font-size: 0.78rem; color: var(--discret); line-height: 1.25; }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
