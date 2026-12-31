@@ -1,0 +1,521 @@
+/*
+ * SCHÉMAS
+ * -------
+ * Chaque schéma est un petit dessin SVG (image vectorielle écrite en code).
+ * Les couleurs viennent du fichier CSS (classes s-*) pour s'adapter au thème
+ * clair / sombre. Pour ajouter un schéma : écrire un composant ci-dessous, puis
+ * l'ajouter dans l'objet SCHEMAS tout en bas. Son nom devient utilisable dans
+ * les leçons avec { type: 'schema', id: 'son-nom', legende: '...' }.
+ */
+import type { ReactNode } from 'react'
+
+function Svg({ vb, label, children }: { vb: string; label: string; children: ReactNode }) {
+  return (
+    <svg viewBox={vb} role="img" aria-label={label} className="schema-svg">
+      {children}
+    </svg>
+  )
+}
+
+/** Trait terminé par une pointe de flèche. */
+function Fleche({ x1, y1, x2, y2, cls = 's-accent' }: { x1: number; y1: number; x2: number; y2: number; cls?: string }) {
+  const a = Math.atan2(y2 - y1, x2 - x1)
+  const t = 9
+  const p1 = `${x2 - t * Math.cos(a - 0.45)},${y2 - t * Math.sin(a - 0.45)}`
+  const p2 = `${x2 - t * Math.cos(a + 0.45)},${y2 - t * Math.sin(a + 0.45)}`
+  return (
+    <g className={cls}>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} className="s-ligne" />
+      <polygon points={`${x2},${y2} ${p1} ${p2}`} className="s-pointe" />
+    </g>
+  )
+}
+
+function T({ x, y, children, cls = '', ancre = 'middle', taille }: { x: number; y: number; children: ReactNode; cls?: string; ancre?: 'start' | 'middle' | 'end'; taille?: number }) {
+  return (
+    <text x={x} y={y} textAnchor={ancre} className={`s-texte ${cls}`} style={taille ? { fontSize: taille } : undefined}>
+      {children}
+    </text>
+  )
+}
+
+/* ---------- Module 1 ---------- */
+
+function CircuitSimple() {
+  return (
+    <Svg vb="0 0 360 220" label="Circuit avec une pile, un interrupteur fermé et une lampe">
+      <g className="s-trait">
+        {/* fils */}
+        <polyline points="60,95 60,40 150,40" fill="none" />
+        <polyline points="210,40 300,40 300,92" fill="none" />
+        <polyline points="300,128 300,180 60,180 60,125" fill="none" />
+        {/* pile : grand trait = borne +, petit trait = borne − */}
+        <line x1="38" y1="100" x2="82" y2="100" strokeWidth="3" />
+        <line x1="48" y1="118" x2="72" y2="118" strokeWidth="5" />
+        <line x1="60" y1="95" x2="60" y2="100" />
+        <line x1="60" y1="118" x2="60" y2="125" />
+        {/* interrupteur fermé */}
+        <circle cx="150" cy="40" r="3.5" className="s-plein" />
+        <circle cx="210" cy="40" r="3.5" className="s-plein" />
+        <line x1="150" y1="40" x2="207" y2="33" />
+        {/* lampe : cercle barré d'une croix */}
+        <circle cx="300" cy="110" r="18" fill="none" />
+        <line x1="287" y1="97" x2="313" y2="123" />
+        <line x1="313" y1="97" x2="287" y2="123" />
+      </g>
+      <T x={28} y={98} ancre="end">+</T>
+      <T x={28} y={124} ancre="end">−</T>
+      <T x={30} y={150} ancre="middle" taille={12}>pile</T>
+      <Fleche x1={100} y1={128} x2={100} y2={92} />
+      <T x={108} y={114} ancre="start" cls="s-accent-txt">U = 4,5 V</T>
+      <T x={180} y={22}>interrupteur (fermé)</T>
+      <T x={325} y={150} ancre="middle" taille={12}>lampe</T>
+      <Fleche x1={225} y1={55} x2={275} y2={55} />
+      <T x={250} y={75} cls="s-accent-txt">I (courant)</T>
+      <T x={180} y={205} taille={12}>Le courant sort par le + et revient par le −</T>
+    </Svg>
+  )
+}
+
+function AnalogieEau() {
+  return (
+    <Svg vb="0 0 360 230" label="Analogie : un château d'eau, un tuyau qui se rétrécit et un bassin">
+      {/* réservoir */}
+      <rect x="25" y="25" width="70" height="50" className="s-eau" />
+      <rect x="25" y="25" width="70" height="50" className="s-trait" fill="none" />
+      {/* tuyau */}
+      <path d="M50 75 V166 H170 L185 161 H230 L245 166 H310 V150 H245 L230 155 H185 L170 150 H66 V75 Z" className="s-eau" />
+      <path d="M50 75 V166 H170 L185 161 H230 L245 166 H310" className="s-trait" fill="none" />
+      <path d="M66 75 V150 H170 L185 155 H230 L245 150 H310" className="s-trait" fill="none" />
+      <rect x="290" y="178" width="55" height="30" className="s-eau" />
+      <path d="M290 178 V208 H345 V178" className="s-trait" fill="none" />
+      {/* hauteur */}
+      <Fleche x1={12} y1={205} x2={12} y2={28} />
+      <T x={20} y={215} ancre="start" taille={12} cls="s-accent-txt">hauteur = tension (V)</T>
+      <Fleche x1={90} y1={135} x2={150} y2={135} />
+      <T x={120} y={127} taille={12} cls="s-accent-txt">débit = courant (A)</T>
+      <T x={208} y={140} taille={12}>passage étroit</T>
+      <T x={208} y={185} taille={12}>= résistance (Ω)</T>
+      <T x={318} y={224} taille={11}>bassin</T>
+      <T x={60} y={18} taille={12}>réservoir</T>
+    </Svg>
+  )
+}
+
+function ResistanceFil() {
+  return (
+    <Svg vb="0 0 360 210" label="Symbole de la résistance et comparaison de deux fils">
+      <g className="s-trait">
+        <line x1="60" y1="45" x2="140" y2="45" />
+        <rect x="140" y="33" width="80" height="24" fill="none" />
+        <line x1="220" y1="45" x2="300" y2="45" />
+      </g>
+      <T x={180} y={22}>symbole d'une résistance : R, en ohms (Ω)</T>
+      <line x1="30" y1="110" x2="120" y2="110" className="s-cuivre" strokeWidth="12" />
+      <T x={130} y={115} ancre="start">court et gros : peu résistant</T>
+      <line x1="30" y1="160" x2="330" y2="160" className="s-cuivre" strokeWidth="3" />
+      <T x={180} y={185}>long et fin : plus résistant</T>
+    </Svg>
+  )
+}
+
+function Triangle({ haut, gauche, droite, formules, label }: { haut: string; gauche: string; droite: string; formules: string[]; label: string }) {
+  return (
+    <Svg vb="0 0 360 210" label={label}>
+      <g className="s-trait">
+        <polygon points="30,190 190,190 110,30" fill="none" />
+        <line x1="70" y1="110" x2="150" y2="110" />
+        <line x1="110" y1="110" x2="110" y2="190" />
+      </g>
+      <T x={110} y={95} cls="s-grand">{haut}</T>
+      <T x={80} y={170} cls="s-grand">{gauche}</T>
+      <T x={140} y={170} cls="s-grand">{droite}</T>
+      {formules.map((f, i) => (
+        <T key={f} x={215} y={80 + i * 40} ancre="start" cls="s-accent-txt">{f}</T>
+      ))}
+      <T x={290} y={195} taille={11}>Cachez la lettre cherchée</T>
+    </Svg>
+  )
+}
+
+const TriangleOhm = () => (
+  <Triangle haut="U" gauche="R" droite="I" formules={['U = R × I', 'I = U ÷ R', 'R = U ÷ I']} label="Triangle de la loi d'Ohm" />
+)
+const TrianglePuissance = () => (
+  <Triangle haut="P" gauche="U" droite="I" formules={['P = U × I', 'I = P ÷ U', 'U = P ÷ I']} label="Triangle de la puissance" />
+)
+
+function EnergieSurface() {
+  return (
+    <Svg vb="0 0 360 230" label="Deux rectangles de même surface : même énergie">
+      <g className="s-trait">
+        <line x1="30" y1="190" x2="345" y2="190" />
+        <line x1="30" y1="190" x2="30" y2="20" />
+      </g>
+      <rect x="45" y="70" width="40" height="120" className="s-bloc-a" />
+      <rect x="120" y="166" width="200" height="24" className="s-bloc-b" />
+      <T x={65} y={62} taille={12}>2000 W</T>
+      <T x={65} y={207} taille={12}>0,5 h</T>
+      <T x={220} y={158} taille={12}>10 W pendant 100 h</T>
+      <T x={36} y={14} ancre="start" taille={12}>puissance (W)</T>
+      <T x={345} y={222} ancre="end" taille={12}>temps (h)</T>
+      <T x={215} y={70} taille={13} cls="s-accent-txt">Énergie = surface</T>
+      <T x={215} y={92} taille={12}>les deux = 1 kWh</T>
+      <T x={215} y={112} taille={11}>(dessin pas à l'échelle)</T>
+    </Svg>
+  )
+}
+
+/* ---------- Module 2 ---------- */
+
+function DomainesTension() {
+  const zones = [
+    { x: 10, w: 70, nom: 'TBT', val: '≤ 50 V', ex: 'sonnette 12 V', cls: 's-niv1' },
+    { x: 80, w: 90, nom: 'BT', val: '50 V à 1 000 V', ex: 'prise 230 V', cls: 's-niv2' },
+    { x: 170, w: 90, nom: 'HTA', val: '1 à 50 kV', ex: 'ligne 20 kV', cls: 's-niv3' },
+    { x: 260, w: 90, nom: 'HTB', val: '> 50 kV', ex: 'pylônes', cls: 's-niv4' },
+  ]
+  return (
+    <Svg vb="0 0 360 160" label="Les domaines de tension en courant alternatif">
+      {zones.map((z) => (
+        <g key={z.nom}>
+          <rect x={z.x} y={40} width={z.w} height={46} className={z.cls} />
+          <T x={z.x + z.w / 2} y={68} cls="s-sur-couleur">{z.nom}</T>
+          <T x={z.x + z.w / 2} y={108} taille={11}>{z.val}</T>
+          <T x={z.x + z.w / 2} y={128} taille={11}>{z.ex}</T>
+        </g>
+      ))}
+      <T x={180} y={24} taille={12}>Courant alternatif — du moins dangereux au plus dangereux →</T>
+      <T x={180} y={152} taille={10}>(1 kV = 1 000 V)</T>
+    </Svg>
+  )
+}
+
+function EffetsCourant() {
+  const lignes = [
+    { mA: '0,5 mA', effet: 'Seuil de perception : on sent un picotement', cls: 's-niv1' },
+    { mA: '10 mA', effet: 'Contraction des muscles : impossible de lâcher', cls: 's-niv2' },
+    { mA: '30 mA', effet: 'Paralysie de la respiration (asphyxie)', cls: 's-niv3' },
+    { mA: '75 mA', effet: 'Fibrillation du cœur : souvent mortel', cls: 's-niv4' },
+    { mA: '1 A', effet: 'Arrêt du cœur, brûlures graves', cls: 's-niv5' },
+  ]
+  return (
+    <Svg vb="0 0 360 270" label="Effets du courant alternatif sur le corps humain selon son intensité">
+      {lignes.map((l, i) => (
+        <g key={l.mA}>
+          <rect x={10} y={10 + i * 46} width={70} height={38} rx={4} className={l.cls} />
+          <T x={45} y={34 + i * 46} cls="s-sur-couleur">{l.mA}</T>
+          <T x={90} y={34 + i * 46} ancre="start" taille={12}>{l.effet}</T>
+        </g>
+      ))}
+      <T x={180} y={252} taille={11}>Ordres de grandeur pour le courant alternatif 50 Hz.</T>
+      <T x={180} y={266} taille={11}>Le danger dépend aussi de la durée et du trajet.</T>
+    </Svg>
+  )
+}
+
+function Etapes({ etapes, label, debut = 1 }: { etapes: { titre: string; detail: string }[]; label: string; debut?: number }) {
+  const h = 52
+  return (
+    <Svg vb={`0 0 360 ${etapes.length * (h + 12) + 4}`} label={label}>
+      {etapes.map((e, i) => {
+        const y = 4 + i * (h + 12)
+        return (
+          <g key={e.titre}>
+            <rect x={10} y={y} width={340} height={h} rx={8} className="s-boite" />
+            <circle cx={36} cy={y + h / 2} r={15} className="s-pastille" />
+            <T x={36} y={y + h / 2 + 5} cls="s-sur-couleur">{i + debut}</T>
+            <T x={62} y={y + 22} ancre="start" cls="s-gras">{e.titre}</T>
+            <T x={62} y={y + 41} ancre="start" taille={11}>{e.detail}</T>
+            {i < etapes.length - 1 && <Fleche x1={36} y1={y + h} x2={36} y2={y + h + 11} />}
+          </g>
+        )
+      })}
+    </Svg>
+  )
+}
+
+const PremiersSecours = () => (
+  <Etapes
+    label="Conduite à tenir devant une personne électrisée"
+    etapes={[
+      { titre: 'Ne pas toucher la victime', detail: 'Tant que le courant passe, vous seriez électrisé.' },
+      { titre: 'Couper le courant', detail: 'Disjoncteur, interrupteur général ou prise débranchée.' },
+      { titre: 'Alerter : 15, 18 ou 112', detail: 'Dire où, ce qui s’est passé, l’état de la victime.' },
+      { titre: 'Secourir', detail: 'Gestes adaptés (si formé) en attendant les secours.' },
+    ]}
+  />
+)
+
+const Consignation = () => (
+  <Etapes
+    label="Les étapes de la consignation"
+    debut={0}
+    etapes={[
+      { titre: 'Pré-identifier', detail: 'Repérer sur les schémas ce qu’il faut couper.' },
+      { titre: 'Séparer', detail: 'Ouvrir l’appareil de coupure : plus de liaison.' },
+      { titre: 'Condamner', detail: 'Cadenas + pancarte : personne ne peut remettre.' },
+      { titre: 'Identifier', detail: 'Sur place : est-ce bien le bon circuit ?' },
+      { titre: 'Vérifier l’absence de tension', detail: 'Avec un VAT testé avant et après.' },
+      { titre: 'Mettre à la terre et en court-circuit', detail: 'Obligatoire en HT ; en BT si risque.' },
+    ]}
+  />
+)
+
+function HabilitationSymbole() {
+  const cols = [
+    { x: 60, lettre: 'B', titre: 'Domaine', lignes: ['B = basse tension', '(et TBT)', 'H = haute tension'] },
+    { x: 180, lettre: '1', titre: 'Rôle', lignes: ['0, 1, 2, C,', 'R, S, E, P…', '1 = exécutant'] },
+    { x: 300, lettre: 'V', titre: 'Attribut', lignes: ['V = voisinage', 'T = sous tension', '(facultatif)'] },
+  ]
+  return (
+    <Svg vb="0 0 360 200" label="Lecture d'un symbole d'habilitation : B1V">
+      {cols.map((c) => (
+        <g key={c.lettre}>
+          <rect x={c.x - 32} y={10} width={64} height={64} rx={8} className="s-boite" />
+          <T x={c.x} y={56} cls="s-geant">{c.lettre}</T>
+          <T x={c.x} y={98} cls="s-gras">{c.titre}</T>
+          {c.lignes.map((l, i) => (
+            <T key={l} x={c.x} y={120 + i * 18} taille={11}>{l}</T>
+          ))}
+        </g>
+      ))}
+      <T x={180} y={192} taille={12} cls="s-accent-txt">B1V = exécutant, basse tension, au voisinage</T>
+    </Svg>
+  )
+}
+
+/* ---------- Module 3 ---------- */
+
+function CouleursFils() {
+  const vj = Array.from({ length: 12 }, (_, i) => (
+    <rect key={i} x={20 + i * 10} y={30} width={10} height={16} fill={i % 2 ? '#e2c21b' : '#2e8b3e'} />
+  ))
+  return (
+    <Svg vb="0 0 360 200" label="Couleurs des conducteurs : vert et jaune pour la terre, bleu pour le neutre, autres couleurs pour la phase">
+      {vj}
+      <rect x={20} y={30} width={120} height={16} fill="none" className="s-fil" />
+      <T x={150} y={43} ancre="start" cls="s-gras">Vert et jaune : terre (PE)</T>
+      <rect x={20} y={78} width={120} height={16} fill="#2f6fd6" className="s-fil" />
+      <T x={150} y={91} ancre="start" cls="s-gras">Bleu : neutre (N)</T>
+      <rect x={20} y={126} width={36} height={16} fill="#7a4a24" className="s-fil" />
+      <rect x={62} y={126} width={36} height={16} fill="#111" className="s-fil" />
+      <rect x={104} y={126} width={36} height={16} fill="#c62828" className="s-fil" />
+      <T x={150} y={139} ancre="start" cls="s-gras">Autre couleur : phase (L)</T>
+      <T x={180} y={180} taille={12} cls="s-accent-txt">Vieille installation : la couleur ne prouve rien, on vérifie.</T>
+    </Svg>
+  )
+}
+
+function Decodage({ cols, bas, label, largeur = 70 }: { cols: { code: string; lignes: string[] }[]; bas: string; label: string; largeur?: number }) {
+  const pas = 360 / cols.length
+  return (
+    <Svg vb="0 0 360 200" label={label}>
+      {cols.map((c, i) => {
+        const x = pas * i + pas / 2
+        return (
+          <g key={c.code}>
+            <rect x={x - largeur / 2} y={10} width={largeur} height={56} rx={8} className="s-boite" />
+            <T x={x} y={48} cls="s-grand s-accent-txt">{c.code}</T>
+            {c.lignes.map((l, j) => <T key={l} x={x} y={90 + j * 17} taille={11}>{l}</T>)}
+          </g>
+        )
+      })}
+      <T x={180} y={188} taille={12} cls="s-gras">{bas}</T>
+    </Svg>
+  )
+}
+
+const DesignationCable = () => (
+  <Decodage
+    label="Décodage de la désignation H07V-U"
+    cols={[
+      { code: 'H', lignes: ['harmonisé', '(norme', 'européenne)'] },
+      { code: '07', lignes: ['450 / 750 V', 'tension', 'assignée'] },
+      { code: 'V', lignes: ['isolant', 'en PVC'] },
+      { code: 'U', lignes: ['âme rigide,', 'un seul brin', '(K = souple)'] },
+    ]}
+    bas="H07V-U : fil rigide, à passer sous conduit"
+  />
+)
+
+function SymbolesAppareillage() {
+  return (
+    <Svg vb="0 0 360 230" label="Symboles : interrupteur, bouton-poussoir, prise de courant avec terre, lampe">
+      <g className="s-trait" fill="none">
+        {/* interrupteur */}
+        <line x1="25" y1="60" x2="65" y2="60" />
+        <line x1="65" y1="60" x2="108" y2="40" />
+        <line x1="112" y1="60" x2="155" y2="60" />
+        {/* bouton-poussoir */}
+        <line x1="205" y1="60" x2="245" y2="60" />
+        <line x1="245" y1="60" x2="245" y2="52" />
+        <line x1="295" y1="60" x2="295" y2="52" />
+        <line x1="295" y1="60" x2="335" y2="60" />
+        <line x1="240" y1="44" x2="300" y2="44" />
+        <line x1="270" y1="44" x2="270" y2="24" strokeDasharray="4 3" />
+        <line x1="260" y1="24" x2="280" y2="24" />
+        {/* prise avec terre (symbole de plan) */}
+        <path d="M60 175 A30 30 0 0 1 120 175" />
+        <line x1="90" y1="175" x2="90" y2="205" />
+        <line x1="90" y1="145" x2="90" y2="132" />
+        <line x1="78" y1="132" x2="102" y2="132" />
+        {/* lampe */}
+        <circle cx="270" cy="170" r="20" />
+        <line x1="256" y1="156" x2="284" y2="184" />
+        <line x1="284" y1="156" x2="256" y2="184" />
+        <line x1="225" y1="170" x2="250" y2="170" />
+        <line x1="290" y1="170" x2="315" y2="170" />
+      </g>
+      <T x={90} y={92}>interrupteur</T>
+      <T x={270} y={92}>bouton-poussoir</T>
+      <T x={90} y={225}>prise avec terre</T>
+      <T x={270} y={225}>lampe</T>
+    </Svg>
+  )
+}
+
+function OutilIsole() {
+  return (
+    <Svg vb="0 0 360 190" label="Marquage des outils isolés : double triangle et 1000 V">
+      <g className="s-trait" fill="none">
+        <polygon points="70,15 45,55 95,55" />
+        <polygon points="70,55 45,95 95,95" />
+      </g>
+      <T x={110} y={50} ancre="start" cls="s-grand">1000 V</T>
+      <T x={110} y={78} ancre="start" taille={12}>double triangle : outil isolé</T>
+      <T x={110} y={95} ancre="start" taille={12}>pour travaux électriques</T>
+      {/* tournevis */}
+      <rect x={20} y={135} width={90} height={26} rx={10} className="s-bloc-a" />
+      <rect x={110} y={142} width={170} height={12} className="s-isolant" />
+      <rect x={280} y={145} width={50} height={6} className="s-metal" />
+      <T x={195} y={128} taille={12}>gaine isolante sur la tige</T>
+      <T x={305} y={175} taille={12}>pointe nue</T>
+    </Svg>
+  )
+}
+
+function MiniCircuit({ x0, mesure }: { x0: number; mesure: 'V' | 'A' }) {
+  const g = x0, d = x0 + 120
+  return (
+    <g>
+      <g className="s-trait" fill="none">
+        <polyline points={`${g},65 ${g},30 ${mesure === 'A' ? `${g + 48},30` : `${d},30 ${d},63`}`} />
+        {mesure === 'A' && <polyline points={`${g + 72},30 ${d},30 ${d},63`} />}
+        <polyline points={`${d},87 ${d},120 ${g},120 ${g},85`} />
+        <line x1={g - 14} y1={68} x2={g + 14} y2={68} strokeWidth="3" />
+        <line x1={g - 8} y1={82} x2={g + 8} y2={82} strokeWidth="5" />
+        <line x1={g} y1={65} x2={g} y2={68} />
+        <line x1={g} y1={82} x2={g} y2={85} />
+        <circle cx={d} cy={75} r={12} />
+        <line x1={d - 8} y1={67} x2={d + 8} y2={83} />
+        <line x1={d + 8} y1={67} x2={d - 8} y2={83} />
+        {mesure === 'V' && <polyline points={`${d},45 ${d + 30},45 ${d + 30},63`} />}
+        {mesure === 'V' && <polyline points={`${d + 30},87 ${d + 30},105 ${d},105`} />}
+      </g>
+      {mesure === 'V' ? (
+        <g><circle cx={d + 30} cy={75} r={12} className="s-mesure" /><T x={d + 30} y={80} cls="s-gras s-accent-txt">V</T></g>
+      ) : (
+        <g><circle cx={g + 60} cy={30} r={12} className="s-mesure" /><T x={g + 60} y={35} cls="s-gras s-accent-txt">A</T></g>
+      )}
+    </g>
+  )
+}
+
+function MultimetreBranchement() {
+  return (
+    <Svg vb="0 0 360 185" label="Voltmètre branché en parallèle, ampèremètre branché en série">
+      <MiniCircuit x0={20} mesure="V" />
+      <MiniCircuit x0={215} mesure="A" />
+      <T x={90} y={152} cls="s-gras">Tension : en parallèle</T>
+      <T x={90} y={170} taille={11}>les pointes de part et d’autre</T>
+      <T x={275} y={152} cls="s-gras">Courant : en série</T>
+      <T x={275} y={170} taille={11}>on ouvre le circuit</T>
+    </Svg>
+  )
+}
+
+function CategoriesMesure() {
+  const zones = [
+    { cat: 'CAT IV', ou: 'origine : branchement,', ou2: 'compteur', cls: 's-niv4' },
+    { cat: 'CAT III', ou: 'tableau, circuits', ou2: 'fixes', cls: 's-niv3' },
+    { cat: 'CAT II', ou: 'prises et appareils', ou2: 'branchés dessus', cls: 's-niv2' },
+  ]
+  return (
+    <Svg vb="0 0 360 170" label="Catégories de mesure, de l'origine de l'installation vers les prises">
+      {zones.map((z, i) => (
+        <g key={z.cat}>
+          <rect x={10 + i * 118} y={30} width={104} height={44} rx={6} className={z.cls} />
+          <T x={62 + i * 118} y={58} cls="s-sur-couleur">{z.cat}</T>
+          <T x={62 + i * 118} y={96} taille={11}>{z.ou}</T>
+          <T x={62 + i * 118} y={112} taille={11}>{z.ou2}</T>
+        </g>
+      ))}
+      <T x={180} y={20} taille={12}>du réseau vers les appareils →</T>
+      <T x={180} y={150} taille={12} cls="s-accent-txt">Choisir l’appareil classé pour la zone la plus exigeante</T>
+    </Svg>
+  )
+}
+
+function PinceAmpere() {
+  return (
+    <Svg vb="0 0 360 200" label="Pince ampèremétrique : autour d'un seul conducteur elle mesure le courant, autour de phase et neutre elle affiche zéro">
+      <line x1={90} y1={15} x2={90} y2={160} stroke="#7a4a24" strokeWidth="6" />
+      <ellipse cx={90} cy={85} rx={42} ry={24} className="s-machoire" />
+      <Fleche x1={104} y1={40} x2={104} y2={70} />
+      <T x={90} y={185} cls="s-gras">1 seul fil : 6,5 A ✓</T>
+      <line x1={258} y1={15} x2={258} y2={160} stroke="#7a4a24" strokeWidth="6" />
+      <line x1={282} y1={15} x2={282} y2={160} stroke="#2f6fd6" strokeWidth="6" />
+      <ellipse cx={270} cy={85} rx={42} ry={24} className="s-machoire" />
+      <Fleche x1={244} y1={40} x2={244} y2={70} />
+      <Fleche x1={296} y1={70} x2={296} y2={40} />
+      <T x={270} y={185} cls="s-gras">phase + neutre : 0 A ✗</T>
+    </Svg>
+  )
+}
+
+function VatPoints() {
+  return (
+    <Svg vb="0 0 360 215" label="Vérification d'absence de tension : entre phase et neutre, phase et terre, neutre et terre">
+      <g className="s-trait">
+        <line x1={80} y1={50} x2={280} y2={50} />
+        <line x1={80} y1={50} x2={180} y2={150} />
+        <line x1={280} y1={50} x2={180} y2={150} />
+      </g>
+      <circle cx={80} cy={50} r={18} fill="#7a4a24" />
+      <circle cx={280} cy={50} r={18} fill="#2f6fd6" />
+      <circle cx={180} cy={150} r={18} fill="#2e8b3e" />
+      <T x={80} y={55} cls="s-sur-couleur">L</T>
+      <T x={280} y={55} cls="s-sur-couleur">N</T>
+      <T x={180} y={155} cls="s-sur-couleur">PE</T>
+      <T x={180} y={40} cls="s-accent-txt">1</T>
+      <T x={115} y={110} cls="s-accent-txt">2</T>
+      <T x={245} y={110} cls="s-accent-txt">3</T>
+      <T x={180} y={200} taille={12}>Tester le VAT → 3 vérifications → retester le VAT</T>
+    </Svg>
+  )
+}
+
+export const SCHEMAS = {
+  'couleurs-fils': CouleursFils,
+  'designation-cable': DesignationCable,
+  'symboles-appareillage': SymbolesAppareillage,
+  'outil-isole': OutilIsole,
+  'multimetre-branchement': MultimetreBranchement,
+  'categories-mesure': CategoriesMesure,
+  'pince-ampere': PinceAmpere,
+  'vat-points': VatPoints,
+  'circuit-simple': CircuitSimple,
+  'analogie-eau': AnalogieEau,
+  'resistance-fil': ResistanceFil,
+  'triangle-ohm': TriangleOhm,
+  'triangle-puissance': TrianglePuissance,
+  'energie-surface': EnergieSurface,
+  'domaines-tension': DomainesTension,
+  'effets-courant': EffetsCourant,
+  'premiers-secours': PremiersSecours,
+  consignation: Consignation,
+  'habilitation-symbole': HabilitationSymbole,
+}
+
+export type SchemaId = keyof typeof SCHEMAS

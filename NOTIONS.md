@@ -1,0 +1,128 @@
+# Guide projet : CAP Électricien (web app)
+
+Une application web en français pour apprendre l’électricité depuis zéro et préparer le CAP Électricien.
+Ce guide explique le projet à quelqu’un qui apprend à coder.
+
+## 1. Où en est le projet
+
+| Étape | Contenu | État |
+|---|---|---|
+| 0 | Recherche des sources officielles (CAP, NF C 15-100, NF C 18-510), plan validé | ✅ Terminé |
+| 1 | Squelette de l’app : React + Vite + TypeScript, navigation, sauvegarde, quiz, glossaire | ✅ Terminé |
+| 2 | Module 1 : les bases (6 leçons) | ✅ Terminé |
+| 3 | Module 2 : la sécurité (4 leçons) | ✅ Terminé |
+| 4 | Module 3 : composants, outils et mesures (5 leçons) | ✅ Terminé |
+| 5 | Module 4 : circuits série/parallèle, schémas | ⏭️ Prochaine étape (après accord) |
+| 6 | Module 5 : circuits de la maison | À faire |
+| 7 | Module 6 : protections | À faire |
+| 8 | Module 7 : triphasé, moteurs, domotique, dépannage | À faire |
+| 9 | Module 8 : révision et examen blanc | À faire |
+
+## 2. Comment ça marche, et comment le lancer
+
+### Lancer l’app
+Dans un terminal, dans le dossier du projet :
+
+```bash
+cd /Users/aurel/cap-electricien
+npm install      # une seule fois : télécharge les bibliothèques
+npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
+```
+
+Autres commandes :
+- `npm test` : lance les tests automatiques (166 vérifications).
+- `npm run build` : fabrique la version finale dans le dossier `dist/`.
+- `npm run typecheck` : vérifie les types TypeScript.
+- `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
+
+### Organisation des fichiers
+
+```
+src/
+  contenu/            ← LE CONTENU PÉDAGOGIQUE (séparé du code)
+    types.ts          forme d'une leçon, d'une question…
+    modules.ts        liste des 8 modules
+    module-1/…ts      une leçon par fichier
+    module-2/…ts
+    module-3/…ts
+    glossaire.ts      les mots du glossaire
+    sources.ts        sources, épreuves, points à vérifier
+  schemas/index.tsx   les schémas dessinés en SVG
+  logique/            règles sans affichage (faciles à tester)
+    progression.ts    scores, erreurs, sauvegarde navigateur
+    outils.ts         mélange, recherche sans accents
+  composants/         morceaux d'interface réutilisables (Quiz…)
+  pages/pages.tsx     les pages : accueil, leçon, quiz, erreurs…
+  App.tsx             menu + choix de la page selon l'adresse
+  style.css           la mise en page (clair/sombre, téléphone)
+tests/                les tests automatiques
+```
+
+### Le chemin d’une leçon jusqu’à l’écran
+1. Une leçon est un objet dans `src/contenu/module-X/…ts` (titre, blocs, exercices, quiz).
+2. `modules.ts` l’importe et la range dans son module.
+3. Quand l’adresse est `#/lecon/m1-l4`, `App.tsx` affiche la page `PageLecon`.
+4. `PageLecon` parcourt les blocs et affiche chacun (`BlocVue`) : texte, formule, schéma, encart…
+5. À la fin du quiz, `enregistrerQuiz` calcule le nouvel état, qui est sauvé dans le navigateur.
+
+### Ajouter une leçon
+Copier un fichier de leçon existant, changer l’`id` (ex. `m3-l1`) et le contenu, l’ajouter dans
+`modules.ts`, puis lancer `npm test` : les tests signalent tout oubli (pas de schéma, question sans
+bonne réponse, explication manquante…).
+
+## 3. Les notions, étape par étape
+
+### Étape 0 : sources
+- **Référentiel** : texte officiel qui décrit un diplôme. Celui du CAP Électricien date de 2018 (arrêté du 8 février 2018), et son règlement d’examen a été modifié en 2019. → `src/contenu/sources.ts`
+- **Norme** : document qui fixe des règles techniques. La NF C 15-100 (installations) est devenue une série de 21 parties en 2024. La NF C 18-510 traite de la sécurité (habilitation). Les textes sont payants : l’app ne cite que ce qui est confirmé par des sources publiques et signale le reste « à vérifier ».
+
+### Étape 1 : le squelette de l’app
+- **Node.js et npm** : Node exécute du JavaScript en dehors du navigateur ; npm installe les bibliothèques listées dans `package.json` (dans `node_modules/`). → `package.json`
+- **Vite** : outil qui lance l’app en développement (rechargement instantané) et fabrique la version finale. → `vite.config.ts`
+- **TypeScript** : JavaScript avec des **types**, c’est-à-dire une description de la forme des données. Si une leçon oublie un champ, l’erreur apparaît avant même de lancer l’app. → `src/contenu/types.ts`
+- **React** : bibliothèque qui construit l’interface avec des **composants** (fonctions qui renvoient du HTML). → `src/composants/`, `src/pages/`
+- **JSX / TSX** : la syntaxe qui permet d’écrire du HTML dans le code : `<h1>{lecon.titre}</h1>`.
+- **État (`useState`)** : une donnée qui, quand elle change, met l’écran à jour. Exemple : la question en cours du quiz. → `src/composants/Quiz.tsx`
+- **Contexte (`createContext`)** : partager une donnée (la progression) avec toutes les pages sans la passer de main en main. → `src/composants/communs.tsx`
+- **Navigation par « hash »** : l’adresse contient `#/lecon/m1-l1`. Ce qui suit le `#` n’est jamais envoyé à un serveur : ça marche **sans serveur**. → `src/App.tsx`
+- **localStorage** : petite mémoire du navigateur qui garde des textes même après fermeture. On y range la progression en **JSON** (format texte pour des données). Limites : propre à un navigateur et un appareil, effacé si on vide les données du site. → `src/logique/progression.ts`
+- **Fonctions pures** : elles reçoivent un état et en renvoient un nouveau sans rien modifier d’autre. Plus faciles à tester et à comprendre. → `src/logique/progression.ts`
+- **try / catch** : « essaie, et si ça plante, fais ceci ». Utilisé pour que l’app ne plante pas si le navigateur bloque la sauvegarde (navigation privée).
+- **SVG** : format d’image fait de formes décrites en texte. Les schémas sont nets à toutes les tailles et changent de couleur avec le thème. → `src/schemas/index.tsx`
+- **CSS, variables et media queries** : les couleurs sont des variables (`--accent`…), redéfinies pour le mode sombre (`prefers-color-scheme: dark`). Sous 640 px de large, le menu passe en bas de l’écran. → `src/style.css`
+- **Mélange de Fisher-Yates** : méthode correcte pour mélanger l’ordre des réponses. → `src/logique/outils.ts`
+- **Recherche sans accents** : `normalize('NFD')` sépare les lettres de leurs accents, qu’on supprime ensuite. « électrisation » et « Electrisation » deviennent identiques. → `src/logique/outils.ts`
+- **Tests automatiques (Vitest)** : du code qui vérifie le code. Trois fichiers :
+  - `tests/contenu.test.ts` : chaque leçon a un exemple, un schéma, au moins 2 exercices et 5 questions ; chaque question a une seule bonne réponse et une explication pour chaque choix.
+  - `tests/progression.test.ts` : scores, erreurs, sauvegarde, recherche.
+  - `tests/affichage.test.tsx` : chaque page s’affiche sans planter (rendu en texte avec `renderToString`, sans navigateur).
+- **Piège rencontré** : dans le HTML produit par React, « Question 1 / 6 » contient des repères invisibles `<!-- -->` entre les morceaux de texte. Le test cherchait le texte exact et échouait. On retire ces repères avant de comparer.
+- **python-docx** : paquet Python qui écrit des fichiers Word. Installé avec `pip3 install --user python-docx` (`--user` : seulement pour votre compte, sans toucher au Python du système). Le script `scripts/generer_guide.py` lit `NOTIONS.md` ligne par ligne et transforme titres, listes et tableaux en éléments Word. → `scripts/generer_guide.py`
+- **Piège rencontré** : `npm run dev` refuse de démarrer si l’app tourne déjà ailleurs (« Found another Vite dev process »). Il suffit d’utiliser celle qui tourne, ou de l’arrêter avec Ctrl + C avant de relancer.
+- **Piège rencontré** : TypeScript 7 (version installée) ; on utilise `tsc --noEmit` (vérifier sans produire de fichiers), car Vite s’occupe de la fabrication.
+
+### Étapes 2 et 3 : modules 1 et 2 (contenu)
+- Une leçon est une liste de **blocs** typés (`texte`, `formule`, `exemple`, `schema`, `attention`, `aVerifier`…). On peut ainsi enrichir le contenu sans toucher au code d’affichage. → `src/contenu/types.ts`
+- Les **explications d’erreurs** du quiz sont écrites pour chaque mauvaise réponse, en devinant l’erreur probable (par ex. « vous avez multiplié au lieu de diviser »).
+- Les encarts **« À vérifier »** signalent honnêtement ce qui n’a pas pu être confirmé (seuils d’effets du courant, cas de MALT-CC en BT, recyclage de l’habilitation…).
+
+### Étape 4 : module 3 (composants, outils, mesures)
+- **Ajouter un module** : créer le dossier `src/contenu/module-3/`, une leçon par fichier, les importer dans `modules.ts` et passer le statut à `'disponible'`. Aucun code d’affichage n’a changé : c’est l’intérêt d’avoir séparé contenu et code. → `src/contenu/modules.ts`
+- **Composant réutilisable pour les schémas** : `Decodage` dessine des cases avec une explication sous chacune ; `MiniCircuit` dessine un petit circuit avec un voltmètre ou un ampèremètre. On évite ainsi de recopier le même dessin. → `src/schemas/index.tsx`
+- **Piège rencontré (CSS et SVG)** : une règle CSS `fill: none` l’emporte sur l’attribut `fill="…"` écrit dans le SVG. Résultat : les fils colorés seraient devenus transparents. Solution : la classe CSS ne règle que le contour (`stroke`), et la couleur reste dans l’attribut. → `src/style.css`
+- **Couleurs fixes dans les schémas** : les couleurs réelles des fils (bleu, vert-jaune, marron) sont écrites directement, sans variable de thème, car elles doivent rester les mêmes en mode clair et sombre. Un contour clair rend le fil noir visible en mode sombre.
+- **Sources de fabricants** : pour les catégories de mesure (CAT), la source trouvée est un fabricant (Fluke), pas le texte de la norme. C’est indiqué dans la liste des sources.
+
+## 4. Les choix faits, et pourquoi
+
+| Choix | Pourquoi | Mesuré ? |
+|---|---|---|
+| Contenu en fichiers TypeScript plutôt qu’en JSON | TypeScript vérifie la forme de chaque leçon et signale les oublis pendant la rédaction. | — |
+| Navigation par hash, sans bibliothèque de routage | Marche sans serveur et ajoute zéro dépendance. Suffisant pour une dizaine de pages. | — |
+| Leçon « réussie » à **80 %** au quiz | Choisi **à la main** : un seuil exigeant mais atteignable. Ce n’est pas une règle officielle. | Non |
+| Question retirée de « Mes erreurs » après **une** bonne réponse | Choisi à la main, pour rester simple. On pourrait exiger deux bonnes réponses d’affilée. | Non |
+| Ordre des réponses mélangé à chaque quiz | Pour qu’on retienne la réponse, pas sa position. | — |
+| Prix du kWh **fictif** (0,25 €) dans les exercices | Le vrai prix change selon l’offre et l’année : on ne l’invente pas. | — |
+| Seuils d’effets du courant (0,5 / 10 / 30 / 75 mA / 1 A) | Valeurs couramment enseignées en habilitation. Affichées comme « ordres de grandeur » avec un encart « à vérifier ». | Non vérifié dans la CEI 60479 |
+| Schémas dessinés en SVG dans le code | Nets, légers, adaptés au mode sombre, sans fichiers image à gérer. | — |
+| Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |
