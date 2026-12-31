@@ -140,6 +140,30 @@ export const SOURCES_NORMES: Source[] = [
     apport: 'Disjoncteur de branchement différentiel, type S pour les raccordements neufs.',
     consulte: '31/12/2026',
   },
+  {
+    titre: 'Travail-Industrie – Couplage étoile-triangle, plaque à bornes',
+    url: 'https://travail-industrie.com/blog/article-titre/couplage-etoile-triangle-moteur-asynchrone-plaque-boite-a-bornes',
+    apport: 'Lecture de la plaque 230 Δ / 400 Y, choix du couplage selon le réseau, placement des barrettes.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Éduscol STI – Sujet d’examen (ressources techniques, moteur asynchrone)',
+    url: 'https://eduscol.education.fr/sti/sites/eduscol.education.fr.sti/files/concours-examens/6871/6871-20150924techniquesressources-e42-session2015.pdf',
+    apport: 'Exemple officiel : enroulements sous 230 V, couplage étoile sur réseau 400 V.',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Selectra – Contacteur jour/nuit et Linky',
+    url: 'https://selectra.info/energie/guides/compteurs/linky/contacteur-jour-nuit',
+    apport: 'Branchement du contacteur heures creuses (C1/C2), calibres couramment cités (commande 2 A, puissance 20 A).',
+    consulte: '31/12/2026',
+  },
+  {
+    titre: 'Legrand – Disjoncteur ou contacteur ?',
+    url: 'https://www.legrand.fr/questions-frequentes/dans-quel-cas-utiliser-un-disjoncteur-ou-contacteur',
+    apport: 'Différence entre protection (disjoncteur) et commande (contacteur).',
+    consulte: '31/12/2026',
+  },
 ]
 
 /** Épreuves professionnelles, d'après le BO de 2019 (voir la source). */

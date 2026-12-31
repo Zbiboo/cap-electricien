@@ -15,8 +15,8 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 | 5 | Module 4 : circuits série, parallèle, mixtes, schémas (5 leçons) | ✅ Terminé |
 | 6 | Module 5 : circuits de la maison (5 leçons) | ✅ Terminé |
 | 7 | Module 6 : protections (5 leçons) | ✅ Terminé |
-| 8 | Module 7 : triphasé, moteurs, domotique, dépannage | ⏭️ Prochaine étape (après accord) |
-| 9 | Module 8 : révision et examen blanc | À faire |
+| 8 | Module 7 : triphasé, moteurs, domotique, dépannage (5 leçons) | ✅ Terminé |
+| 9 | Module 8 : révision et examen blanc | ⏭️ Prochaine étape (après accord) |
 
 ## 2. Comment ça marche, et comment le lancer
 
@@ -30,7 +30,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (305 vérifications).
+- `npm test` : lance les tests automatiques (351 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -48,6 +48,7 @@ src/
     module-4/…ts
     module-5/…ts
     module-6/…ts
+    module-7/…ts
     glossaire.ts      les mots du glossaire
     sources.ts        sources, épreuves, points à vérifier
   schemas/index.tsx   les schémas dessinés en SVG
@@ -134,6 +135,12 @@ bonne réponse, explication manquante…).
 - **Générer des éléments répétés avec une boucle** : les cases du tableau électrique et les barres Ib / In / Iz sont décrites dans une liste, puis dessinées avec `.map()`. Moins de copier-coller, moins d’erreurs.
 - **Lire une erreur de TypeScript** : j’avais écrit un bloc formule avec un champ `explication` qui n’existe pas (le bon nom est `legende`, une liste). TypeScript l’a signalé avant même de lancer l’app : c’est l’intérêt des types.
 - **Sources qui se contredisent** : pour le différentiel de type F et la composition exacte des différentiels (« un AC et un A » ou « au moins un A »), les fabricants ne disent pas la même chose. L’app le signale dans un encadré « à vérifier » plutôt que de choisir au hasard.
+
+### Étape 8 : module 7 (pour aller plus loin)
+- **Fonction à l’intérieur d’un composant** : dans le schéma marche-arrêt, une petite fonction `contact(x, y, nf)` dessine un contact ouvert ou fermé au repos selon un simple vrai/faux. On l’appelle quatre fois au lieu de recopier le dessin. → `src/schemas/index.tsx` (`MarcheArret`)
+- **Affichage conditionnel** : dans le schéma de la plaque à bornes, `triangle ? (3 barrettes) : (1 barrette)` choisit le dessin à afficher. C’est la même écriture que pour afficher ou non un bloc dans une page.
+- **Le test anti-doublon a servi** : j’avais ajouté « Facteur de puissance » au glossaire alors qu’il existait déjà. Le test « sans doublon » a échoué ; j’ai gardé un seul mot, mis à jour. Sans test, l’app aurait affiché deux fois le mot.
+- **Couleurs lisibles en mode sombre** : un gris trop foncé pour la phase L3 aurait été invisible sur fond sombre ; j’ai choisi des couleurs moyennes qui se voient sur les deux fonds.
 
 ### Étape bonus : barres de progression
 - **Calculer à partir de l’état existant** : aucune nouvelle donnée n’est enregistrée. Les fonctions `avancementModule` et `avancementGlobal` recalculent tout à partir des scores déjà sauvegardés. Avantage : la progression des personnes qui utilisaient déjà l’app s’affiche tout de suite. → `src/logique/progression.ts`

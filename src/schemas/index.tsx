@@ -979,7 +979,165 @@ function IbInIz() {
   )
 }
 
+/* ---------- Module 7 ---------- */
+
+function TriphaseTensions() {
+  const lignes = [
+    { nom: 'L1', y: 40, c: C.phase },
+    { nom: 'L2', y: 80, c: '#8d6e63' },
+    { nom: 'L3', y: 120, c: '#8a8a8a' },
+    { nom: 'N', y: 160, c: C.neutre },
+  ]
+  return (
+    <Svg vb="0 0 360 230" label="Réseau triphasé : 230 V entre une phase et le neutre, 400 V entre deux phases">
+      {lignes.map((l) => (
+        <g key={l.nom}>
+          <T x={14} y={l.y + 5} cls="s-gras">{l.nom}</T>
+          <Fil d={`M30 ${l.y} H340`} c={l.c} />
+        </g>
+      ))}
+      <Fleche x1={110} y1={40} x2={110} y2={78} />
+      <T x={118} y={64} ancre="start" taille={12} cls="s-accent-txt">400 V</T>
+      <Fleche x1={200} y1={80} x2={200} y2={118} />
+      <T x={208} y={104} ancre="start" taille={12} cls="s-accent-txt">400 V</T>
+      <Fleche x1={290} y1={120} x2={290} y2={158} />
+      <T x={298} y={144} ancre="start" taille={12} cls="s-accent-txt">230 V</T>
+      <T x={180} y={196} taille={12} cls="s-gras">entre deux phases : 400 V (tension composée)</T>
+      <T x={180} y={214} taille={12}>entre une phase et le neutre : 230 V (tension simple)</T>
+    </Svg>
+  )
+}
+
+function CouplageMoteur() {
+  const plaque = (x0: number, titre: string, triangle: boolean) => {
+    const xs = [x0 + 20, x0 + 70, x0 + 120]
+    const haut = ['U1', 'V1', 'W1']
+    const bas = ['W2', 'U2', 'V2']
+    return (
+      <g>
+        <rect x={x0} y={40} width={140} height={120} rx={8} className="s-boite" />
+        {xs.map((x, i) => (
+          <g key={x}>
+            <circle cx={x} cy={70} r={8} className="s-metal" />
+            <circle cx={x} cy={130} r={8} className="s-metal" />
+            <T x={x} y={56} taille={10}>{haut[i]}</T>
+            <T x={x} y={152} taille={10}>{bas[i]}</T>
+          </g>
+        ))}
+        {triangle
+          ? xs.map((x) => <rect key={x} x={x - 5} y={66} width={10} height={68} rx={3} className="s-barrette" />)
+          : <rect x={xs[0] - 6} y={125} width={xs[2] - xs[0] + 12} height={10} rx={3} className="s-barrette" />}
+        <T x={x0 + 70} y={28} cls="s-gras">{titre}</T>
+      </g>
+    )
+  }
+  return (
+    <Svg vb="0 0 360 220" label="Plaque à bornes d’un moteur : barrettes en étoile ou en triangle">
+      {plaque(15, 'Étoile (Y)', false)}
+      {plaque(205, 'Triangle (Δ)', true)}
+      <T x={85} y={184} taille={11}>1 barrette horizontale</T>
+      <T x={85} y={200} taille={11}>en bas</T>
+      <T x={275} y={184} taille={11}>3 barrettes verticales</T>
+      <T x={180} y={216} taille={11} cls="s-accent-txt">Les 3 phases arrivent sur U1, V1, W1</T>
+    </Svg>
+  )
+}
+
+function MarcheArret() {
+  const x = 150
+  /** Contact : ouvert au repos (no) ou fermé au repos (nf). */
+  const contact = (cx: number, y: number, nf: boolean) => (
+    <g className="s-trait" fill="none">
+      <line x1={cx} y1={y} x2={cx} y2={y + 8} />
+      <line x1={cx} y1={y + 30} x2={cx} y2={y + 38} />
+      {nf
+        ? <><line x1={cx} y1={y + 30} x2={cx + 9} y2={y + 6} /><line x1={cx} y1={y + 8} x2={cx + 12} y2={y + 8} /></>
+        : <line x1={cx} y1={y + 30} x2={cx - 11} y2={y + 10} />}
+    </g>
+  )
+  return (
+    <Svg vb="0 0 360 310" label="Schéma de commande marche-arrêt d’un moteur avec auto-maintien">
+      <Fil d="M20 16 H340" c={C.phase} />
+      <T x={14} y={12} ancre="start" taille={11} cls="s-gras">phase</T>
+      <Fil d="M20 294 H340" c={C.neutre} />
+      <T x={14} y={290} ancre="start" taille={11} cls="s-gras">neutre</T>
+      <g className="s-trait" fill="none">
+        <line x1={x} y1={16} x2={x} y2={30} />
+        <line x1={x} y1={68} x2={x} y2={84} />
+        <line x1={x} y1={122} x2={x} y2={140} />
+        <line x1={110} y1={140} x2={190} y2={140} />
+        <line x1={110} y1={140} x2={110} y2={152} />
+        <line x1={190} y1={140} x2={190} y2={152} />
+        <line x1={110} y1={190} x2={110} y2={204} />
+        <line x1={190} y1={190} x2={190} y2={204} />
+        <line x1={110} y1={204} x2={190} y2={204} />
+        <line x1={x} y1={204} x2={x} y2={226} />
+        <line x1={x} y1={256} x2={x} y2={294} />
+      </g>
+      {contact(x, 30, true)}
+      <T x={x + 20} y={54} ancre="start" taille={11}>F : relais thermique</T>
+      {contact(x, 84, true)}
+      <line x1={x + 4} y1={103} x2={x - 22} y2={103} className="s-trait" strokeDasharray="3 3" />
+      <T x={x + 20} y={108} ancre="start" taille={11}>S0 : Arrêt (fermé au repos)</T>
+      {contact(110, 152, false)}
+      <line x1={104} y1={172} x2={84} y2={172} className="s-trait" strokeDasharray="3 3" />
+      <T x={80} y={176} ancre="end" taille={11}>S1 Marche</T>
+      {contact(190, 152, false)}
+      <T x={200} y={168} ancre="start" taille={11} cls="s-accent-txt">KM1 : auto-maintien</T>
+      <T x={200} y={182} ancre="start" taille={10}>(contact du contacteur)</T>
+      <rect x={x - 22} y={226} width={44} height={30} className="s-boite" />
+      <T x={x} y={246} taille={11} cls="s-gras">KM1</T>
+      <T x={x + 32} y={246} ancre="start" taille={11}>bobine du contacteur</T>
+    </Svg>
+  )
+}
+
+function ContacteurHC() {
+  const boite = (x: number, y: number, w: number, l1: string, l2: string) => (
+    <g key={l1}>
+      <rect x={x} y={y} width={w} height={46} rx={6} className="s-boite" />
+      <T x={x + w / 2} y={y + 20} taille={11} cls="s-gras">{l1}</T>
+      <T x={x + w / 2} y={y + 36} taille={10}>{l2}</T>
+    </g>
+  )
+  return (
+    <Svg vb="0 0 360 230" label="Contacteur heures creuses : le compteur commande la bobine, le contact alimente le chauffe-eau">
+      <T x={10} y={22} ancre="start" taille={11} cls="s-gras">Commande</T>
+      {boite(10, 32, 100, 'Compteur', 'signal heures creuses')}
+      <Fleche x1={112} y1={55} x2={146} y2={55} />
+      {boite(148, 32, 110, 'Bobine', 'du contacteur')}
+      <line x1={203} y1={80} x2={203} y2={140} className="s-trait" strokeDasharray="4 4" />
+      <T x={210} y={112} ancre="start" taille={10}>fait basculer</T>
+      <T x={10} y={132} ancre="start" taille={11} cls="s-gras">Puissance</T>
+      {boite(10, 142, 100, 'Disjoncteur', '20 A')}
+      <Fleche x1={112} y1={165} x2={146} y2={165} />
+      {boite(148, 142, 110, 'Contact', 'du contacteur')}
+      <Fleche x1={260} y1={165} x2={282} y2={165} />
+      {boite(284, 142, 70, 'Chauffe-', 'eau')}
+      <T x={180} y={218} taille={11}>Sélecteur : 0 (arrêt) · AUTO (heures creuses) · I (marche forcée)</T>
+    </Svg>
+  )
+}
+
+const DemarcheDepannage = () => (
+  <Etapes
+    label="Les cinq étapes d’un dépannage"
+    etapes={[
+      { titre: 'Constater', detail: 'Écouter le client, observer, noter ce qui ne marche pas.' },
+      { titre: 'Réfléchir', detail: 'Lire le schéma, lister les causes possibles.' },
+      { titre: 'Vérifier', detail: 'Consigner, puis tester chaque hypothèse (VAT, ohmmètre).' },
+      { titre: 'Réparer', detail: 'Remplacer ou rebrancher l’élément en défaut.' },
+      { titre: 'Contrôler', detail: 'Remettre sous tension, essayer, expliquer au client.' },
+    ]}
+  />
+)
+
 export const SCHEMAS = {
+  'triphase-tensions': TriphaseTensions,
+  'couplage-moteur': CouplageMoteur,
+  'marche-arret': MarcheArret,
+  'contacteur-hc': ContacteurHC,
+  'demarche-depannage': DemarcheDepannage,
   'courbes-disjoncteur': CourbesDisjoncteur,
   'differentiel-principe': DifferentielPrincipe,
   'terre-installation': TerreInstallation,

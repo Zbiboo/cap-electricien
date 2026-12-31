@@ -40,6 +40,11 @@ import m6l2 from './module-6/02-differentiel'
 import m6l3 from './module-6/03-terre'
 import m6l4 from './module-6/04-tableau'
 import m6l5 from './module-6/05-sections'
+import m7l1 from './module-7/01-triphase'
+import m7l2 from './module-7/02-moteur'
+import m7l3 from './module-7/03-commande-moteur'
+import m7l4 from './module-7/04-domotique'
+import m7l5 from './module-7/05-depannage'
 
 export const MODULES: Module[] = [
   {
@@ -72,7 +77,11 @@ export const MODULES: Module[] = [
     description: 'Disjoncteur, différentiel, terre, tableau, sections de câbles.',
     statut: 'disponible', lecons: [m6l1, m6l2, m6l3, m6l4, m6l5],
   },
-  { id: 'm7', numero: 7, titre: 'Pour aller plus loin', description: 'Triphasé, moteurs, domotique, dépannage.', statut: 'a-venir', lecons: [] },
+  {
+    id: 'm7', numero: 7, titre: 'Pour aller plus loin',
+    description: 'Triphasé, moteurs, domotique, dépannage.',
+    statut: 'disponible', lecons: [m7l1, m7l2, m7l3, m7l4, m7l5],
+  },
   { id: 'm8', numero: 8, titre: 'Révision et examen blanc', description: 'Révisions par thème et examen blanc chronométré.', statut: 'a-venir', lecons: [] },
 ]
 

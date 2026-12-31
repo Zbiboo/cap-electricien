@@ -295,3 +295,6 @@ th { background: var(--fond); }
 /* Schémas du module 6 */
 .s-id { stroke: var(--accent); stroke-width: 2.5; }
 .s-reserve { fill: none; stroke: var(--bord); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+/* Schémas du module 7 */
+.s-barrette { fill: var(--accent); }

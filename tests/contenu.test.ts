@@ -14,7 +14,7 @@ describe('Modules', () => {
   })
   it('les modules 1 à 5 sont disponibles, les autres « à venir »', () => {
     for (const m of MODULES) {
-      expect(m.statut, m.titre).toBe(m.numero <= 6 ? 'disponible' : 'a-venir')
+      expect(m.statut, m.titre).toBe(m.numero <= 7 ? 'disponible' : 'a-venir')
     }
   })
   it('un module disponible a des leçons, un module à venir n’en a pas encore', () => {
