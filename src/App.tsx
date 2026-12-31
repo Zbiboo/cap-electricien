@@ -5,6 +5,7 @@ import {
   Accueil, Introuvable, PageCap, PageEntrainement, PageErreurs, PageExamen, PageFiches, PageGlossaire, PageLecon, PageModule, PageQuiz,
   PageRevision, PageTheme,
 } from './pages/pages'
+import { PageCalculs } from './pages/calculs'
 
 /*
  * NAVIGATION « par dièse » (hash) : l'adresse ressemble à  …/#/lecon/m1-l1.
@@ -25,6 +26,7 @@ export function choisirPage(segments: string[]) {
     case 'revision': return <PageRevision />
     case 'glossaire': return <PageGlossaire />
     case 'cap': return <PageCap />
+    case 'calculs': return <PageCalculs />
     case 'entrainement': return <PageEntrainement />
     case 'fiches': return <PageFiches />
     case 'theme': return <PageTheme key={segments.join('/')} ids={id ?? ''} nombre={extra ?? '20'} />
@@ -36,6 +38,7 @@ export function choisirPage(segments: string[]) {
 const MENU = [
   { vers: '', label: 'Parcours', icone: '🧭' },
   { vers: 'erreurs', label: 'Mes erreurs', icone: '🔁' },
+  { vers: 'calculs', label: 'Calculs', icone: '🧮' },
   { vers: 'glossaire', label: 'Glossaire', icone: '📖' },
   { vers: 'cap', label: 'Le CAP', icone: '🎓' },
 ]

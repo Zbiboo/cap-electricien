@@ -17,6 +17,7 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 | 7 | Module 6 : protections (5 leçons) | ✅ Terminé |
 | 8 | Module 7 : triphasé, moteurs, domotique, dépannage (5 leçons) | ✅ Terminé |
 | 9 | Module 8 : révision et examen blanc (fiches, révision par thème, examen blanc) | ✅ Terminé |
+| 10 | Bonus : page « Calculs » (calculette + calculateurs guidés) | ✅ Terminé |
 
 Les 8 modules du parcours sont terminés. Suites possibles (à décider ensemble) : ajouter des questions, des leçons, ou relire les encadrés « à vérifier » si la norme devient consultable.
 
@@ -32,7 +33,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (368 vérifications).
+- `npm test` : lance les tests automatiques (396 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -58,8 +59,10 @@ src/
     progression.ts    scores, erreurs, sauvegarde navigateur
     outils.ts         mélange, recherche sans accents
     entrainement.ts   tirage, correction et historique des examens blancs
+    calculs.ts        calculette et calculateurs (Ohm, énergie, disjoncteur…)
   composants/         morceaux d'interface réutilisables (Quiz, Examen…)
   pages/pages.tsx     les pages : accueil, leçon, quiz, erreurs, révisions…
+  pages/calculs.tsx   la page « Calculs »
   App.tsx             menu + choix de la page selon l'adresse
   style.css           la mise en page (clair/sombre, téléphone)
 tests/                les tests automatiques
@@ -155,6 +158,14 @@ bonne réponse, explication manquante…).
 - **Ancienne sauvegarde toujours valable** : le champ `examens` est facultatif (`examens?`). Une progression enregistrée avant le module 8 se charge sans problème.
 - **Impression** : une feuille de style `@media print` cache le menu et le pied de page ; le bouton « Imprimer » ouvre d’abord tous les modules des fiches.
 
+### Étape bonus : la page « Calculs »
+- **Pas de `eval()`** : pour la calculette, on aurait pu faire calculer le texte tapé par JavaScript avec `eval()`. C’est dangereux (ça exécute n’importe quel code) et imprévisible. À la place, un petit **analyseur** lit l’expression caractère par caractère et respecte les priorités : parenthèses, √ et ² d’abord, puis × et ÷, puis + et −. Chaque niveau de priorité est une petite fonction qui appelle la suivante (on appelle ça une « descente récursive »). → `src/logique/calculs.ts` (`calculer`)
+- **Nombres à la française** : `lireNombre` accepte « 2,5 » comme « 2.5 » ; `formater` utilise `toLocaleString('fr-FR')` pour afficher « 1 234,5 ».
+- **Montrer les étapes** : chaque calculateur renvoie le résultat **et** la liste des étapes du calcul (formule, valeurs, résultat), affichée comme dans les exercices corrigés. Le but est d’apprendre la méthode, pas seulement d’obtenir le chiffre.
+- **Ne rien inventer** : le calculateur « disjoncteur et câble » ne propose une section que pour les associations vérifiées au module 6 (16 A → 1,5 mm², 20 A → 2,5 mm², 32 A → 6 mm², 10 A → 1,5 mm²). Pour les autres calibres ou en triphasé, il dit que c’est à vérifier dans la norme.
+- **Clavier du téléphone** : `inputMode="decimal"` affiche le pavé numérique sur iPhone ; pour la calculette, `inputMode="none"` évite que le clavier cache les touches dessinées à l’écran.
+- **Tests** : `tests/calculs.test.ts` vérifie les priorités de la calculette, toutes les paires de la loi d’Ohm, et reprend les exercices des leçons (plaque 7 200 W → 32 A → 6 mm², radiateur triphasé 9 000 W → 13 A).
+
 ### Étape bonus : barres de progression
 - **Calculer à partir de l’état existant** : aucune nouvelle donnée n’est enregistrée. Les fonctions `avancementModule` et `avancementGlobal` recalculent tout à partir des scores déjà sauvegardés. Avantage : la progression des personnes qui utilisaient déjà l’app s’affiche tout de suite. → `src/logique/progression.ts`
 - **Barre à deux couleurs** : vert = leçons réussies (quiz à 80 % ou plus), orange = leçons ouvertes ou tentées mais pas encore réussies. → `src/composants/communs.tsx`
@@ -199,4 +210,6 @@ bonne réponse, explication manquante…).
 | Score moyen = moyenne des **meilleurs** scores des quiz faits | Montre le niveau atteint, sans pénaliser les premiers essais ratés. Choisi à la main. | Non |
 | Menu en bas de l’écran sur téléphone (< 640 px) | Atteignable avec le pouce. Largeur de 640 px choisie à la main. | Non |
 | Examen blanc : 1 minute par question (20 q / 20 min, 40 q / 40 min), note arrondie au demi-point, 20 derniers examens gardés | Rythme raisonnable pour des QCM courts. Le vrai CAP n’est pas un QCM : ces réglages sont choisis à la main et ne reproduisent pas l’examen officiel (c’est dit dans l’app). | Non |
+| Calculette sans `eval()`, analyseur écrit à la main | Plus sûr, et on contrôle exactement ce qui est accepté (√, ², virgule). | — |
+| Calculateur de section : seulement 10/16/20/32 A en monophasé | Ce sont les seules associations recoupées dans nos sources ; mieux vaut « à vérifier » qu’un chiffre faux. | — |
 | Module 6 : pas de valeur obligatoire pour le pouvoir de coupure, le nombre de circuits par différentiel ni les sections de terre | Les sources gratuites ne concordent pas et le texte de la norme est payant : mieux vaut ne rien affirmer que donner un chiffre faux. | — |

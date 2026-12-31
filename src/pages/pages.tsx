@@ -243,6 +243,7 @@ export function PageLecon({ id }: { id: string }) {
 
       <section>
         <h2>✏️ Exercices corrigés</h2>
+        <p className="petit discret">Besoin de vérifier un calcul ? <Lien vers="/calculs">🧮 Ouvrir la page Calculs</Lien></p>
         <p className="discret">Cherchez d’abord sur un papier, puis ouvrez la correction.</p>
         {lecon.exercices.map((ex, i) => (
           <div key={i} className="carte exercice">

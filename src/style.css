@@ -326,3 +326,43 @@ select { font: inherit; padding: 0.3rem 0.5rem; border-radius: 8px; border: 1px 
   .fiche-module { break-inside: avoid-page; border: none; }
 }
 .bouton:disabled { opacity: 0.45; cursor: default; }
+
+/* Page « Calculs » */
+.calculateur h2 { margin-top: 0.2rem; }
+.grille-champs { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.7rem; margin: 0.6rem 0; }
+.champ { display: flex; flex-direction: column; gap: 0.25rem; }
+.champ-label { font-size: 0.88rem; color: var(--discret); }
+.champ-saisie { display: flex; align-items: center; gap: 0.35rem; }
+.champ-saisie input, .champ-saisie select { flex: 1; min-width: 0; }
+.champ input {
+  font: inherit; font-size: 1.05rem; padding: 0.45rem 0.6rem; border-radius: 8px;
+  border: 1px solid var(--bord); background: var(--fond); color: var(--texte);
+}
+.champ input:focus, .ecran:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.champ-unite { font-weight: 600; min-width: 1.6rem; }
+.resultat-calcul { border-left: 4px solid var(--accent); padding: 0.3rem 0 0.3rem 0.8rem; margin: 0.8rem 0; }
+.etapes-calcul { margin: 0.3rem 0; padding-left: 1.3rem; font-variant-numeric: tabular-nums; }
+.etapes-calcul li { margin: 0.2rem 0; }
+.faux-texte { color: var(--faux); }
+.calculette { max-width: 22rem; }
+.ecran {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 1.3rem; text-align: right;
+  padding: 0.6rem 0.7rem; border-radius: 10px 10px 0 0; border: 1px solid var(--bord); border-bottom: none;
+  background: var(--fond); color: var(--texte);
+}
+.ecran-resultat {
+  text-align: right; font-size: 1.5rem; font-weight: 800; padding: 0 0.7rem 0.5rem; min-height: 2.1rem;
+  border: 1px solid var(--bord); border-top: none; border-radius: 0 0 10px 10px; background: var(--fond); color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.touches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.6rem; }
+.touche {
+  font: inherit; font-size: 1.2rem; padding: 0.65rem 0; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--bord); background: var(--surface); color: var(--texte);
+}
+.touche:active { transform: scale(0.96); }
+.touche-op { background: var(--fond); font-weight: 700; }
+.touche-c { grid-column: span 2; color: var(--faux); font-weight: 700; }
+.touche-egal { grid-column: span 2; background: var(--accent); border-color: var(--accent); color: #1d2433; font-weight: 800; }
+.champ-saisie select { font-size: 1.05rem; padding: 0.45rem 0.5rem; }
+.ecran::placeholder { font-size: 1rem; }

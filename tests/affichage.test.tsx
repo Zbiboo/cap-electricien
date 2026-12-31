@@ -31,7 +31,7 @@ describe('Pages', () => {
     expect(html.replace(/<!-- -->/g, '')).toContain('Question 1 / ')
   })
 
-  it.each([['module', 'm1'], ['module', 'm2'], ['module', 'm3'], ['module', 'm4'], ['module', 'm5'], ['module', 'm6'], ['module', 'm7'], ['entrainement'], ['fiches'], ['examen', 'court'], ['examen', 'complet'], ['theme', 'm1+m6', '10'], ['erreurs'], ['revision'], ['glossaire'], ['cap']])('page %s %s', (...s) => {
+  it.each([['module', 'm1'], ['module', 'm2'], ['module', 'm3'], ['module', 'm4'], ['module', 'm5'], ['module', 'm6'], ['module', 'm7'], ['entrainement'], ['calculs'], ['fiches'], ['examen', 'court'], ['examen', 'complet'], ['theme', 'm1+m6', '10'], ['erreurs'], ['revision'], ['glossaire'], ['cap']])('page %s %s', (...s) => {
     expect(() => rendu(...(s as string[]))).not.toThrow()
   })
 
