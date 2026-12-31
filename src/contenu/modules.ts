@@ -24,6 +24,12 @@ import m3l3 from './module-3/03-outillage'
 import m3l4 from './module-3/04-multimetre'
 import m3l5 from './module-3/05-pince-vat'
 
+import m4l1 from './module-4/01-serie'
+import m4l2 from './module-4/02-parallele'
+import m4l3 from './module-4/03-mixte'
+import m4l4 from './module-4/04-symboles'
+import m4l5 from './module-4/05-lire-schema'
+
 export const MODULES: Module[] = [
   {
     id: 'm1', numero: 1, titre: 'Les bases',
@@ -40,7 +46,11 @@ export const MODULES: Module[] = [
     description: 'Câbles, appareillage, outillage, multimètre, pince ampèremétrique et VAT.',
     statut: 'disponible', lecons: [m3l1, m3l2, m3l3, m3l4, m3l5],
   },
-  { id: 'm4', numero: 4, titre: 'Circuits et schémas', description: 'Montages série et parallèle, symboles, lecture de schémas.', statut: 'a-venir', lecons: [] },
+  {
+    id: 'm4', numero: 4, titre: 'Circuits et schémas',
+    description: 'Montages série, parallèle et mixtes, symboles, lecture de schémas.',
+    statut: 'disponible', lecons: [m4l1, m4l2, m4l3, m4l4, m4l5],
+  },
   { id: 'm5', numero: 5, titre: 'Les circuits de la maison', description: 'Prises, simple allumage, va-et-vient, télérupteur.', statut: 'a-venir', lecons: [] },
   { id: 'm6', numero: 6, titre: 'Les protections', description: 'Disjoncteur, différentiel, terre, tableau, sections de câbles.', statut: 'a-venir', lecons: [] },
   { id: 'm7', numero: 7, titre: 'Pour aller plus loin', description: 'Triphasé, moteurs, domotique, dépannage.', statut: 'a-venir', lecons: [] },

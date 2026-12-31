@@ -496,7 +496,189 @@ function VatPoints() {
   )
 }
 
+/* ---------- Module 4 ---------- */
+
+/** Pile verticale dont la borne + est en haut. */
+function Pile({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="s-trait">
+      <line x1={x - 18} y1={y - 8} x2={x + 18} y2={y - 8} strokeWidth="3" />
+      <line x1={x - 10} y1={y + 8} x2={x + 10} y2={y + 8} strokeWidth="5" />
+    </g>
+  )
+}
+
+function Lampe({ x, y, r = 15 }: { x: number; y: number; r?: number }) {
+  const d = r * 0.7
+  return (
+    <g className="s-trait" fill="none">
+      <circle cx={x} cy={y} r={r} />
+      <line x1={x - d} y1={y - d} x2={x + d} y2={y + d} />
+      <line x1={x + d} y1={y - d} x2={x - d} y2={y + d} />
+    </g>
+  )
+}
+
+function CircuitSerie() {
+  return (
+    <Svg vb="0 0 360 225" label="Deux lampes en série : un seul chemin pour le courant">
+      <g className="s-trait" fill="none">
+        <polyline points="50,102 50,40 125,40" />
+        <line x1={155} y1={40} x2={215} y2={40} />
+        <polyline points="245,40 310,40 310,180 50,180 50,118" />
+      </g>
+      <Pile x={50} y={110} />
+      <Lampe x={140} y={40} />
+      <Lampe x={230} y={40} />
+      <T x={22} y={114} ancre="middle" cls="s-accent-txt">U</T>
+      <T x={140} y={76} cls="s-accent-txt">U₁</T>
+      <T x={230} y={76} cls="s-accent-txt">U₂</T>
+      <Fleche x1={326} y1={90} x2={326} y2={140} />
+      <T x={340} y={120} cls="s-accent-txt">I</T>
+      <T x={180} y={205} taille={12}>Un seul chemin : le même courant I partout.</T>
+      <T x={180} y={221} taille={12} cls="s-gras">U = U₁ + U₂</T>
+    </Svg>
+  )
+}
+
+function CircuitParallele() {
+  return (
+    <Svg vb="0 0 360 225" label="Deux lampes en parallèle : chaque lampe a sa propre branche">
+      <g className="s-trait" fill="none">
+        <polyline points="50,102 50,40 290,40 290,95" />
+        <polyline points="290,125 290,180 50,180 50,118" />
+        <line x1={170} y1={40} x2={170} y2={95} />
+        <line x1={170} y1={125} x2={170} y2={180} />
+      </g>
+      <circle cx={170} cy={40} r={4} className="s-plein" />
+      <circle cx={170} cy={180} r={4} className="s-plein" />
+      <Pile x={50} y={110} />
+      <Lampe x={170} y={110} />
+      <Lampe x={290} y={110} />
+      <T x={22} y={114} cls="s-accent-txt">U</T>
+      <Fleche x1={70} y1={26} x2={140} y2={26} />
+      <T x={105} y={18} taille={12} cls="s-accent-txt">I = I₁ + I₂</T>
+      <Fleche x1={186} y1={55} x2={186} y2={88} />
+      <T x={198} y={76} ancre="start" cls="s-accent-txt">I₁</T>
+      <Fleche x1={306} y1={55} x2={306} y2={88} />
+      <T x={318} y={76} ancre="start" cls="s-accent-txt">I₂</T>
+      <T x={180} y={205} taille={12}>Chaque lampe a la même tension U.</T>
+      <T x={180} y={221} taille={12} cls="s-gras">Les courants s’additionnent.</T>
+    </Svg>
+  )
+}
+
+function CircuitMixte() {
+  return (
+    <Svg vb="0 0 360 225" label="Circuit mixte : R1 en série avec R2 et R3 en parallèle">
+      <g className="s-trait" fill="none">
+        <polyline points="40,102 40,40 80,40" />
+        <rect x={80} y={30} width={60} height={20} />
+        <polyline points="140,40 300,40 300,85" />
+        <rect x={290} y={85} width={20} height={50} />
+        <polyline points="300,135 300,180 40,180 40,118" />
+        <line x1={200} y1={40} x2={200} y2={85} />
+        <rect x={190} y={85} width={20} height={50} />
+        <line x1={200} y1={135} x2={200} y2={180} />
+      </g>
+      <circle cx={200} cy={40} r={4} className="s-plein" />
+      <circle cx={200} cy={180} r={4} className="s-plein" />
+      <Pile x={40} y={110} />
+      <T x={68} y={114} ancre="start" cls="s-accent-txt">12 V</T>
+      <T x={110} y={22}>R₁ = 10 Ω</T>
+      <T x={180} y={114} ancre="end">R₂ = 30 Ω</T>
+      <T x={318} y={114} ancre="start" taille={12}>R₃</T>
+      <T x={318} y={130} ancre="start" taille={12}>60 Ω</T>
+      <T x={200} y={30} taille={11}>nœud</T>
+      <T x={180} y={210} taille={12} cls="s-gras">R₁ en série avec (R₂ // R₃)</T>
+    </Svg>
+  )
+}
+
+function SymbolesNormalises() {
+  return (
+    <Svg vb="0 0 360 255" label="Symboles normalisés : fusible, disjoncteur, terre, connexion, moteur, va-et-vient">
+      <g className="s-trait" fill="none">
+        {/* fusible */}
+        <line x1={20} y1={55} x2={100} y2={55} />
+        <rect x={38} y={47} width={44} height={16} />
+        {/* disjoncteur */}
+        <line x1={140} y1={55} x2={168} y2={55} />
+        <line x1={168} y1={55} x2={204} y2={36} />
+        <line x1={208} y1={55} x2={222} y2={55} />
+        <line x1={204} y1={51} x2={212} y2={59} />
+        <line x1={212} y1={51} x2={204} y2={59} />
+        {/* terre */}
+        <line x1={300} y1={28} x2={300} y2={55} />
+        <line x1={280} y1={55} x2={320} y2={55} />
+        <line x1={287} y1={63} x2={313} y2={63} />
+        <line x1={294} y1={71} x2={306} y2={71} />
+        {/* connexion / croisement */}
+        <line x1={17} y1={175} x2={53} y2={175} />
+        <line x1={35} y1={157} x2={35} y2={193} />
+        <line x1={67} y1={175} x2={103} y2={175} />
+        <line x1={85} y1={157} x2={85} y2={193} />
+        {/* moteur */}
+        <circle cx={180} cy={175} r={22} />
+        {/* va-et-vient */}
+        <line x1={250} y1={175} x2={268} y2={175} />
+        <line x1={268} y1={175} x2={304} y2={158} />
+        <line x1={308} y1={158} x2={340} y2={158} />
+        <line x1={308} y1={192} x2={340} y2={192} />
+        <line x1={308} y1={158} x2={308} y2={164} />
+        <line x1={308} y1={192} x2={308} y2={186} />
+      </g>
+      <circle cx={35} cy={175} r={4} className="s-plein" />
+      <T x={180} y={182} cls="s-gras">M</T>
+      <T x={60} y={100}>fusible</T>
+      <T x={180} y={100}>disjoncteur</T>
+      <T x={300} y={100}>terre</T>
+      <T x={35} y={215} taille={11}>reliés</T>
+      <T x={85} y={215} taille={11}>non reliés</T>
+      <T x={180} y={220}>moteur</T>
+      <T x={300} y={220}>va-et-vient</T>
+      <T x={60} y={240} taille={11}>(point = connexion)</T>
+    </Svg>
+  )
+}
+
+function TypesSchemas() {
+  return (
+    <Svg vb="0 0 360 245" label="Un simple allumage dessiné en schéma développé et en plan">
+      <g className="s-trait" fill="none">
+        <line x1={30} y1={40} x2={160} y2={40} />
+        <line x1={30} y1={200} x2={160} y2={200} />
+        <line x1={90} y1={40} x2={90} y2={70} />
+        <line x1={90} y1={70} x2={106} y2={100} />
+        <line x1={90} y1={104} x2={90} y2={131} />
+        <line x1={90} y1={159} x2={90} y2={200} />
+        {/* plan */}
+        <polyline points="215,200 200,200 200,30 345,30 345,200 255,200" />
+        <circle cx={268} cy={182} r={6} />
+        <line x1={272} y1={178} x2={284} y2={164} />
+        <line x1={284} y1={164} x2={290} y2={169} />
+        <path d="M268 176 Q 240 140 266 122" strokeDasharray="5 4" />
+      </g>
+      <circle cx={90} cy={104} r={3} className="s-plein" />
+      <Lampe x={90} y={145} r={14} />
+      <Lampe x={275} y={110} r={12} />
+      <T x={12} y={44} ancre="start" cls="s-gras">L</T>
+      <T x={12} y={204} ancre="start" cls="s-gras">N</T>
+      <T x={90} y={228} cls="s-gras">développé</T>
+      <T x={90} y={243} taille={11}>comment ça marche</T>
+      <T x={272} y={228} cls="s-gras">plan</T>
+      <T x={272} y={243} taille={11}>où c’est dans la pièce</T>
+      <T x={234} y={214} taille={10}>porte</T>
+    </Svg>
+  )
+}
+
 export const SCHEMAS = {
+  'circuit-serie': CircuitSerie,
+  'circuit-parallele': CircuitParallele,
+  'circuit-mixte': CircuitMixte,
+  'symboles-normalises': SymbolesNormalises,
+  'types-schemas': TypesSchemas,
   'couleurs-fils': CouleursFils,
   'designation-cable': DesignationCable,
   'symboles-appareillage': SymbolesAppareillage,

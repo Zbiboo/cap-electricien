@@ -12,9 +12,9 @@ describe('Modules', () => {
   it('il y a 8 modules, numérotés de 1 à 8', () => {
     expect(MODULES.map((m) => m.numero)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
   })
-  it('les modules 1 à 3 sont disponibles, les autres « à venir »', () => {
+  it('les modules 1 à 4 sont disponibles, les autres « à venir »', () => {
     for (const m of MODULES) {
-      expect(m.statut, m.titre).toBe(m.numero <= 3 ? 'disponible' : 'a-venir')
+      expect(m.statut, m.titre).toBe(m.numero <= 4 ? 'disponible' : 'a-venir')
     }
   })
   it('un module disponible a des leçons, un module à venir n’en a pas encore', () => {

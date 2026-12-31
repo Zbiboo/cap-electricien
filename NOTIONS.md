@@ -12,8 +12,8 @@ Ce guide explique le projet à quelqu’un qui apprend à coder.
 | 2 | Module 1 : les bases (6 leçons) | ✅ Terminé |
 | 3 | Module 2 : la sécurité (4 leçons) | ✅ Terminé |
 | 4 | Module 3 : composants, outils et mesures (5 leçons) | ✅ Terminé |
-| 5 | Module 4 : circuits série/parallèle, schémas | ⏭️ Prochaine étape (après accord) |
-| 6 | Module 5 : circuits de la maison | À faire |
+| 5 | Module 4 : circuits série, parallèle, mixtes, schémas (5 leçons) | ✅ Terminé |
+| 6 | Module 5 : circuits de la maison | ⏭️ Prochaine étape (après accord) |
 | 7 | Module 6 : protections | À faire |
 | 8 | Module 7 : triphasé, moteurs, domotique, dépannage | À faire |
 | 9 | Module 8 : révision et examen blanc | À faire |
@@ -30,7 +30,7 @@ npm run dev      # lance l'app ; ouvrir ensuite http://localhost:5173
 ```
 
 Autres commandes :
-- `npm test` : lance les tests automatiques (166 vérifications).
+- `npm test` : lance les tests automatiques (212 vérifications).
 - `npm run build` : fabrique la version finale dans le dossier `dist/`.
 - `npm run typecheck` : vérifie les types TypeScript.
 - `python3 scripts/generer_guide.py` : régénère `guide-projet.docx` à partir de ce fichier.
@@ -45,6 +45,7 @@ src/
     module-1/…ts      une leçon par fichier
     module-2/…ts
     module-3/…ts
+    module-4/…ts
     glossaire.ts      les mots du glossaire
     sources.ts        sources, épreuves, points à vérifier
   schemas/index.tsx   les schémas dessinés en SVG
@@ -112,6 +113,13 @@ bonne réponse, explication manquante…).
 - **Piège rencontré (CSS et SVG)** : une règle CSS `fill: none` l’emporte sur l’attribut `fill="…"` écrit dans le SVG. Résultat : les fils colorés seraient devenus transparents. Solution : la classe CSS ne règle que le contour (`stroke`), et la couleur reste dans l’attribut. → `src/style.css`
 - **Couleurs fixes dans les schémas** : les couleurs réelles des fils (bleu, vert-jaune, marron) sont écrites directement, sans variable de thème, car elles doivent rester les mêmes en mode clair et sombre. Un contour clair rend le fil noir visible en mode sombre.
 - **Sources de fabricants** : pour les catégories de mesure (CAT), la source trouvée est un fabricant (Fluke), pas le texte de la norme. C’est indiqué dans la liste des sources.
+
+### Étape 5 : module 4 (circuits et schémas)
+- **Petits composants de dessin** : `Pile` et `Lampe` sont dessinés une seule fois et réutilisés dans tous les schémas de circuits. Si on veut changer l’allure d’une lampe, on ne la modifie qu’à un endroit. → `src/schemas/index.tsx`
+- **Caractères spéciaux** : les indices (U₁, R₂) sont de vrais caractères Unicode, écrits directement dans le texte. Pas besoin de mise en forme particulière.
+- **Vérifier les calculs des exercices** : chaque correction se termine par une vérification (loi des nœuds, loi des mailles, ou recalcul par une autre méthode). C’est aussi une bonne habitude à prendre à l’examen.
+- **Piège rencontré** : une explication de quiz réduite à « Oui. » a été refusée par les tests (minimum 10 caractères). C’est voulu : chaque réponse doit expliquer *pourquoi*.
+- **Mise en ligne** : à la fin du module, `git push` a mis le site à jour automatiquement.
 
 ### Mise en ligne : git et GitHub Pages
 - **git** : logiciel qui garde l’historique de toutes les versions du projet. Un **commit** est une « photo » du projet à un instant, avec un message qui dit ce qui a changé.
